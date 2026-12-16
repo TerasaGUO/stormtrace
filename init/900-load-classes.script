@@ -1,0 +1,3 @@
+zn "SC"
+do $system.OBJ.LoadDir("/opt/stormtrace/cls","ck",.err,1)
+zw err

@@ -1,0 +1,46 @@
+# StormTrace — SCO Community Edition 2026.1-1.7.3
+# One command: docker compose up -d --build --wait
+name: stormtrace
+
+services:
+  sco:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: stormtrace/sco:2026.1-1.7.3
+    hostname: sco
+    container_name: stormtrace-sco
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "1972:1972"
+    volumes:
+      - ./external:/external
+      - ./dataset:/stormtrace/dataset:ro
+      - ./receipts:/stormtrace/receipts
+    environment:
+      - ISC_DATA_DIRECTORY=/external/dur
+      - STORMTT_ASOF=2026-12-11
+    healthcheck:
+      test: ["CMD-SHELL", "/usr/irissys/bin/iris session IRIS -U SC \"write 1\" >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 60
+      start_period: 120s
+
+  webgateway:
+    image: containers.intersystems.com/intersystems/webgateway:2026.1
+    container_name: stormtrace-gw
+    init: true
+    hostname: webgateway
+    depends_on:
+      sco:
+        condition: service_started
+    ports:
+      - "52773:80"
+    environment:
+      - ISC_DATA_DIRECTORY=/webgateway-shared/durable
+      - ISC_CSP_CONF_FILE=/webgateway-shared/CSP.conf
+      - ISC_CSP_INI_FILE=/webgateway-shared/CSP.ini
+    volumes:
+      - ./webgateway:/webgateway-shared

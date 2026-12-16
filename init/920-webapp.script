@@ -1,0 +1,9 @@
+zn "%SYS"
+; StormTrace bootstrap step 3/3: the anonymous REST app and the privileges it needs.
+; All the logic lives in StormTrace.Install so it has exactly one entry point.
+; Design notes: docs/security.md
+zn "SC"
+set st = ##class(StormTrace.Install).Run()
+write "install: ",$system.Status.GetErrorText(st),!
+zn "%SYS"
+write "exists=", ##class(Security.Applications).Exists("/stormtrace"), !

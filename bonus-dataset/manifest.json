@@ -1,0 +1,17 @@
+{
+  "generator": "tools/make_dataset.py",
+  "seed": 20261211,
+  "note": "synthetic; no weather or zone master data exists in the official snapshot",
+  "files": {
+    "zone_map.csv": "7b9a1135aa52d895169efd52a762c6667d3ff7c6d4f2926f011278ed4aba43b7",
+    "sensor_readings.csv": "f2ce080aa775fa903e960289034414de524b4c6563e81908a4acbde4dbde60ef",
+    "storm_log.csv": "8b7c0a4b184b3f0a2387f63fa65149e9af5e981f71fb01ef76582dae525ab960"
+  },
+  "summary": {
+    "readings": 1344,
+    "zones": 7,
+    "hours": 192,
+    "peakRh": 88.4,
+    "stormHours": 12
+  }
+}

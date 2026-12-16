@@ -1,0 +1,148 @@
+# StormTrace — after the humidity alert, what happens to the baskets?
+
+> Entry for the InterSystems Programming Contest: **Holiday Rush Supply Chain**.
+> Runs on Supply Chain Orchestrator Community Edition 2026.1 with one command.
+> `./run_all.sh` builds the containers, loads the official dataset into `SC_Data`, bootstraps the REST app and prints nine green checks.
+
+## The gap this fills
+
+Most holiday-rush entries stop at the same place: a humidity alert opens an issue and lists
+the affected lots. **StormTrace answers the question that comes next.** On the Monday morning
+after the storm you do not only need to know which cookies are damp — you need to know
+**which baskets can still be packed, which trucks can still be stopped, and which stores have
+to be told**.
+
+One humidity event goes in; a three-layer, dollar-quantified decision comes out — plus a
+**receipt** any reviewer can recompute offline with a single command.
+
+| Layer | What you can still do | Deterministic? |
+|---|---|---|
+| In stock (504 orders) | swap the lot / hold / re-promise | yes, fully recomputable |
+| In transit (270 shipments) | intercept or notify the store | yes (ETA based) |
+| Delivered (3,934 shipments) | tell the store, close the loop | estimate only, clearly labelled |
+
+![StormTrace dashboard](docs/img/ui-top.png)
+
+## What it produces (as of 2026-12-11)
+
+**Before the storm** — 916 open order lines: 419 packable, 497 blocked, $25,321.57
+shippable. The bottleneck is PART001 / candy canes (265 baskets), then PART004 (232) and
+PART008 (32) — exactly the humidity-sensitive categories.
+
+**After a 12-hour, 90% RH spike over the candy and cookie zones:**
+
+| | Packable | Blocked | Value shippable |
+|---|---:|---:|---:|
+| Before the storm | 419 | 497 | $25,321.57 |
+| After the storm | 393 | 523 | $24,045.99 |
+| **Net loss caused by the event** | **−26 baskets** | | **−$2,692.80** |
+
+![Verdicts per basket](docs/img/ui-verdicts.png)
+
+Of the 419 baskets that were shippable, **243 ship as-is, 123 are recovered by swapping lots,
+53 are held and the store re-promised**. 21 lots / 28,561 units went on quality hold (a
+further expired lot never reaches the hold list — it is already blocked by the expiry rule,
+and counting it twice would inflate the number).
+
+The 21-day rule is a policy, not a law, so `GET /policy` prices it:
+
+| Shelf-life window | Packable | Value shippable | Δ vs loosest |
+|---|---:|---:|---:|
+| 0 days ("not expired") | 542 | $31,485.34 | — |
+| 21 days (default) | 419 | $25,321.57 | −123 baskets / −$6,163.77 |
+| 35 days (conservative) | 343 | $21,514.83 | −199 baskets / −$9,970.51 |
+
+The looser policy is not free: it ships lots the stores cannot sell through. **That trade-off
+is the decision; StormTrace does the arithmetic and shows the price of each answer.**
+
+## Quick start (one command)
+
+Requires Docker and `python3`. Nothing else — no SCO licence, no manual setup.
+
+```bash
+git clone https://github.com/TerasaGUO/stormtrace.git && cd stormtrace
+./run_all.sh          # fetch data + build + load + bootstrap + 9 checks (~5 min first time)
+open http://localhost:52773/stormtrace/
+```
+
+`run_all.sh` prints one line per check; all nine must read `ok`:
+
+```
+CHECK service                ok    GET /health -> ok
+CHECK data loaded            ok    17 tables / 30938 rows in SC_Data
+CHECK supplier OTD           ok    59.6% (994/1667, committed basis)
+CHECK lot API                ok    next lot has >21 days left; skipped=['ZERO_QTY']
+CHECK packing kernel         ok    419 packable, $25321.57 shippable
+CHECK receipt                ok    sha256 present, 26 baskets lost to the event
+CHECK receipt verify         ok    sha256 recomputed offline (python only, no IRIS)
+CHECK policy kernel          ok    0/21/35 days -> 542/419/343 packable
+CHECK ui served              ok    GET http://localhost:52773/stormtrace/ -> 200
+```
+
+Already have the stack up? `./run_all.sh --check` runs only the nine checks.
+
+The official dataset is not committed (4.5 MB, and it is not ours to redistribute).
+`run_all.sh` clones the public starter repo into `vendor/` and copies the CSVs on first run.
+
+## Verify a receipt with no database
+
+```bash
+python3 tools/verify_receipt.py receipts/sco-receipt-2026-12-11.json
+# checksum ok, 26 baskets lost, 21 lots on hold -> exit 0
+```
+
+Edit any number in the JSON and it exits non-zero. The verifier is pure standard library: no
+IRIS, no Docker, no network.
+
+## How it is built
+
+```
+src/py/stormtrace/engine.py     the whole decision engine (Embedded Python, in-process in IRIS)
+src/py/stormtrace/loader.py     LOAD DATA loader: 17 CSVs -> SC_Data, idempotent
+src/py/stormtrace/jsonutil.py   minimal dict/list -> JSON, so ObjectScript never builds JSON
+src/cls/StormTrace/API.cls      %CSP.REST router: 14 routes, nothing else
+src/cls/StormTrace/Install.cls  role, schema grant, anonymous web app (idempotent)
+src/cls/StormTrace/Loader.cls   ObjectScript entry point for the loader
+src/ui/index.html               single-page dashboard, no build step, no framework
+init/                           900 load classes -> 910 load data -> 920 register web app
+tests/test_lots.sh              14 boundary cases for the 21-day rule
+tools/make_dataset.py           regenerates bonus-dataset/ (fixed seed, reproducible)
+tools/verify_receipt.py         offline receipt verifier
+bonus-dataset/                  synthetic zones + hourly humidity + storm log
+receipts/                       emitted decision receipts (checksumed)
+```
+
+`StormTrace.API` maps routes to `engine.py` and serialises the return value; all logic,
+including the SQL, lives in Python. Rewriting a module and restarting the container is the
+whole edit-run loop — no compile step for the engine.
+
+Endpoints: `/` and `/ui` (dashboard), `/health`, `/counts`, `/schema`, `/kpi/supplier`,
+`/lots/next`, `/packing`, `/policy`, `/trace`, `/receipt`, `/dashboard`, plus `/probe` and
+`/dbg` for diagnosis. Contracts and real response samples: [`docs/api.md`](docs/api.md).
+
+## Docs
+
+| File | What is in it |
+|---|---|
+| [`docs/rules.md`](docs/rules.md) | the rule specification (`ruleVersion 2026.12-d0`) — single source of truth, and what the receipt version points at |
+| [`docs/api.md`](docs/api.md) | every endpoint, parameters, real response samples |
+| [`docs/security.md`](docs/security.md) | why the REST app is anonymous, what the role can actually do, what is deliberately not exposed |
+| [`docs/sco-issues.md`](docs/sco-issues.md) | two defects found in SCO while building this, with reproductions |
+
+## Honest limitations
+
+- `salesShipmentLines` has **no lot reference**, so historical basket→lot links cannot be
+  reconstructed. Only forward allocation is deterministic; anything already shipped is
+  labelled `allocationSource = simulated(FEFO)`, in the UI and in the receipt.
+- The dataset has **no warehouse zones and no weather**. Zone mapping and sensor readings ship
+  as a declared synthetic dataset (`zoneSource = synthetic`), which is the reason the
+  synthetic-data bonus applies at all.
+- `Is Alternate` is `NO` on every BOM row, so StormTrace swaps **lots**, never ingredients.
+- 380 of 6,625 shipment lines carry `Quantity = 0`. They are treated as placeholders and never
+  counted as shipped.
+- The three layers use different units on purpose (orders vs shipments); the payload carries a
+  `unitNote` so no reader can add them up by accident.
+
+## License
+
+MIT — see [LICENSE](LICENSE).

@@ -1,0 +1,10 @@
+vendor/
+dataset/
+external/
+webgateway/durable/
+__pycache__/
+*.pyc
+*.log
+.DS_Store
+.env
+docs/*.json

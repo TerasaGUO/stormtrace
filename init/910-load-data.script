@@ -1,0 +1,2 @@
+zn "SC"
+do ##class(StormTrace.Loader).Run("/stormtrace/dataset")

@@ -1,0 +1,17 @@
+PartId,Category,ZoneId,ZoneName
+PART001,Candy,ZONE-CANDY,Candy & confection
+PART002,Candy,ZONE-CANDY,Candy & confection
+PART003,Cookies,ZONE-COOKIES,Baked goods
+PART004,Cookies,ZONE-COOKIES,Baked goods
+PART005,Cookies,ZONE-COOKIES,Baked goods
+PART006,Cookies,ZONE-COOKIES,Baked goods
+PART007,Chocolate,ZONE-CHOC,Chocolate (cool room)
+PART008,Chocolate,ZONE-CHOC,Chocolate (cool room)
+PART009,Beverage,ZONE-DRY,Dry goods
+PART010,Nuts,ZONE-NUTS,Nuts
+PART011,Nuts,ZONE-NUTS,Nuts
+PART012,Nuts,ZONE-NUTS,Nuts
+PART013,Snacks,ZONE-SNACKS,Snacks
+PART014,Snacks,ZONE-SNACKS,Snacks
+PART015,Snacks,ZONE-SNACKS,Snacks
+PART016,Packaging,ZONE-PACK,Packaging & dock

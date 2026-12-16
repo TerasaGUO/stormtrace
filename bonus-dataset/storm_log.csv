@@ -1,0 +1,3 @@
+ZoneId,StartedAt,EndedAt,PeakRh,HoursAbove80,SuspectedCause,Source
+ZONE-COOKIES,2026-12-09 18:00:00,2026-12-10 05:00:00,88.4,12,draft door 3 left open during delivery,synthetic
+ZONE-CANDY,2026-12-09 18:00:00,2026-12-10 05:00:00,87.9,12,draft door 3 left open during delivery,synthetic
