@@ -31,8 +31,8 @@ Rows marked `+` are claimed for this contest; blank rows are not claimed.
 | IPM Package Deployment | | |
 | Online Demo | | |
 | Implement an InterSystems Community Idea | | |
-| Find a Bug in Supply Chain Orchestrator | | |
-| Complete the Survey | | |
+| Find a Bug in Supply Chain Orchestrator | Two reproducible defects, both filed with reproduction steps and measured scope: [#94 — `GROUP BY` on an unindexed low-cardinality column fails to compile its generated class (`<FRAMESTACK>lvtree^%qaqpnl`), and `GROUP BY 1` silently returns 3 wrong rows](https://github.com/intersystems-community/sco-bug-reports/issues/94) and [#95 — `%CSP.Response` has no `Write()` method](https://github.com/intersystems-community/sco-bug-reports/issues/95). Longer write-up with the full query matrix: [`docs/sco-issues.md`](docs/sco-issues.md). | + |
+| Complete the Survey | Completed the SCO contest participant questionnaire (https://forms.cloud.microsoft/r/AGuRKF5Jpn) on 2026-12-17, including the two defects above and the Community Edition onboarding gaps. | + |
 | First Article on Developer Community | | |
 | Second Article on Developer Community | | |
 | Video | | |
@@ -163,6 +163,11 @@ Endpoints: `/` and `/ui` (dashboard), `/health`, `/counts`, `/schema`, `/kpi/sup
 | [`docs/sco-issues.md`](docs/sco-issues.md) | two defects found in SCO while building this, with reproductions |
 
 ## Honest limitations
+
+- **Not claimed: IPM package.** The Community Edition 2026.1-1.7.3 image ships IPM (`%IPM.CLI`, `zpm 0.10.11`)
+  but only in `%SYS`; in the `SC` namespace the class dictionary has no `%IPM` entries, so importing a
+  `*.ZPM` module document fails with `User defined document 'stormtrace.ZPM' not supported`. Rather than
+  ship a package nobody can install, the app installs by copying `src/cls` and running `StormTrace.Install`.
 
 - `salesShipmentLines` has **no lot reference**, so historical basket→lot links cannot be
   reconstructed. Only forward allocation is deterministic; anything already shipped is
