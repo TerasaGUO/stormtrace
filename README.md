@@ -33,7 +33,7 @@ Rows marked `+` are claimed for this contest; blank rows are not claimed.
 | Implement an InterSystems Community Idea | | |
 | Find a Bug in Supply Chain Orchestrator | Two reproducible defects, both filed with reproduction steps and measured scope: [#94 — `GROUP BY` on an unindexed low-cardinality column fails to compile its generated class (`<FRAMESTACK>lvtree^%qaqpnl`), and `GROUP BY 1` silently returns 3 wrong rows](https://github.com/intersystems-community/sco-bug-reports/issues/94) and [#95 — `%CSP.Response` has no `Write()` method](https://github.com/intersystems-community/sco-bug-reports/issues/95). Longer write-up with the full query matrix: [`docs/sco-issues.md`](docs/sco-issues.md). | + |
 | Complete the Survey | Completed the SCO contest participant questionnaire (https://forms.cloud.microsoft/r/AGuRKF5Jpn) on 2026-12-17, including the two defects above and the Community Edition onboarding gaps. | + |
-| First Article on Developer Community | | |
+| First Article on Developer Community | Published 2026-12-17: [The hour after the humidity alert: turning one weather event into shipping decisions on SCO](https://community.intersystems.com/post/hour-after-humidity-alert-turning-one-weather-event-shipping-decisions-sco) — the data limits, the three-layer decision, and the receipt. | + |
 | Second Article on Developer Community | | |
 | Video | | |
 
