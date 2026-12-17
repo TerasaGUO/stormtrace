@@ -4,6 +4,39 @@
 > Runs on Supply Chain Orchestrator Community Edition 2026.1 with one command.
 > `./run_all.sh` builds the containers, loads the official dataset into `SC_Data`, bootstraps the REST app and prints nine green checks.
 
+## TL;DR
+
+- **What it is** — a decision engine on Supply Chain Orchestrator Community Edition 2026.1 that answers what
+  happens *after* a humidity alert, not just which lots are damp.
+- **What goes in / what comes out** — one humidity event in; every open basket gets one of three verdicts
+  (ship as-is / swap the lot / hold and notify) across in stock, in transit and delivered, with a dollar value
+  and a sha256 receipt any reviewer can recompute offline.
+- **Headline numbers (as of 2026-12-11)** — 419 packable order lines before the storm, 393 after; net loss
+  **26 baskets / $2,692.80**; of the 419, **243 ship as-is, 123 swap the lot, 53 hold and notify**.
+- **Run it** — `./run_all.sh` with Docker + `python3` only (no SCO licence, no manual setup), then open
+  `http://localhost:52773/stormtrace/`; the script prints nine checks and all nine must read `ok`.
+- **Verify without a database** — `python3 tools/verify_receipt.py receipts/sco-receipt-2026-12-11.json`
+  recomputes the checksum from the JSON alone and exits non-zero if anything was edited.
+
+## Bonus Table
+
+Rows marked `+` are claimed for this contest; blank rows are not claimed.
+
+| Bonus Title | Proof | Added |
+|---|---|---|
+| Build Your Own Dataset | `bonus-dataset/` — synthetic warehouse zones, hourly humidity per zone and the storm log that drives the humidity event, regenerated offline by `tools/make_dataset.py` (fixed seed). Extends the official CrunchCo snapshot, which has no zones and no weather; every consumer labels it `zoneSource = synthetic`. | + |
+| Business Intelligence Visualization | | |
+| Embedded Python | The whole decision engine (`src/py/stormtrace/engine.py`, SQL included) runs as Embedded Python inside IRIS. `src/cls/StormTrace/API.cls` imports it with `##class(%SYS.Python).Import("stormtrace.engine")` and holds no business logic of its own. | + |
+| Docker Container Usage | `docker-compose.yml` + `run_all.sh`: fetches the official dataset, builds the SCO CE 2026.1-1.7.3 image, loads 17 CSVs / 30,938 rows into `SC_Data`, registers the REST app and prints nine checks. Cold start measured 235 s, second run 34 s (idempotent). | + |
+| IPM Package Deployment | | |
+| Online Demo | | |
+| Implement an InterSystems Community Idea | | |
+| Find a Bug in Supply Chain Orchestrator | | |
+| Complete the Survey | | |
+| First Article on Developer Community | | |
+| Second Article on Developer Community | | |
+| Video | | |
+
 ## The gap this fills
 
 Most holiday-rush entries stop at the same place: a humidity alert opens an issue and lists
