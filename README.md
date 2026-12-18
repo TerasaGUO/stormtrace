@@ -94,6 +94,14 @@ The 21-day rule is a policy, not a law, so `GET /policy` prices it:
 The looser policy is not free: it ships lots the stores cannot sell through. **That trade-off
 is the decision; StormTrace does the arithmetic and shows the price of each answer.**
 
+## The receipt, on one page
+
+`GET /receipt` is JSON a machine can check; `GET /receipt/view` is the same document a person
+can read — checksum and the one-line verify command first, then the storm, the before/after,
+the hold, the bottleneck parts and the per-basket decisions. Both are in the static demo.
+
+![The decision receipt rendered as a page](docs/img/receipt-view.png)
+
 ## Readings age, decisions do not
 
 The humidity reading is evidence about *now*: twelve hours later the storm it describes is

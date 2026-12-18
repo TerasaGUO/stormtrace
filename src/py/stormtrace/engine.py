@@ -429,7 +429,9 @@ def trace(asof=None, zones=None, peak_rh=90.0, hours=12, min_days=MIN_DAYS) -> s
     verdicts = Counter()
     value_lost = 0.0
     detail = []
-    for line in base["packed"]:
+    # Sorted, not in SQL order: the 40-row sample feeds the receipt checksum, and a receipt that
+    # changes its sha256 between two identical requests cannot be verified by a third party.
+    for line in sorted(base["packed"], key=lambda l: (base["meta"][l]["order"], l)):
         m = base["meta"][line]
         if line in after["packed"]:
             touched = any(lot in holds for lot in m["lots"])
