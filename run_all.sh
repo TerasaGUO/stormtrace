@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # StormTrace one-command self-check.
-#   ./run_all.sh          fetch data, start everything, run the 11 checks
-#   ./run_all.sh --check  run the 11 checks against an already-running stack
+#   ./run_all.sh          fetch data, start everything, run the 12 checks
+#   ./run_all.sh --check  run the 12 checks against an already-running stack
 #
-# Reviewer path: see eleven CHECK ... ok lines, then open http://localhost:52773/stormtrace/
+# Reviewer path: see twelve CHECK ... ok lines, then open http://localhost:52773/stormtrace/
 set -uo pipefail
 cd "$(dirname "$0")"
 
@@ -145,6 +145,13 @@ gone=$(jd "/readings" "\"$zone\" not in [r[\"zone\"] for r in d]")
 [ "$ttlrule" = "12h" ] && [ "$gone" = "True" ] \
   && ok "transient ttl" "12h rule; a 13h-old reading is purged, not served" \
   || bad "transient ttl" "rule=$ttlrule stale_row_returned=$([ "$gone" = "True" ] && echo no || echo yes)"
+
+# 12 — the BI extract is served from the engine, not typed in: 419 baskets, 21 held lots
+bin_=$(jd "/bi?asOf=$ASOF" 'len(d["baskets"])')
+bih=$(jd "/bi?asOf=$ASOF" 'len(d["holds"])')
+[ "$bin_" = "419" ] && [ "$bih" = "21" ] \
+  && ok "bi tables" "/bi -> $bin_ baskets / $bih held lots (python3 tools/make_bi_csv.py)" \
+  || bad "bi tables" "/bi -> $bin_ baskets / $bih held lots, expected 419 / 21"
 
 echo
 echo "PASS=$PASS FAIL=$FAIL"

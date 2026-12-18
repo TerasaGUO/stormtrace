@@ -113,9 +113,14 @@ def _context(asof: date) -> dict:
     ):
         bom[str(prod)].append((str(item), _num(qty) or 1.0))
 
-    category = {}
-    for uid, cat in _rows('SELECT "uid","productCategory" FROM SC_Data."Product"'):
-        category[str(uid)] = str(cat or "").strip().upper()
+    category, pname, family = {}, {}, {}
+    for uid, cat, nm, fam in _rows(
+        'SELECT "uid","productCategory","name","productFamily" FROM SC_Data."Product"'
+    ):
+        key = str(uid)
+        category[key] = str(cat or "").strip().upper()
+        pname[key] = str(nm or "").strip()
+        family[key] = str(fam or "").strip()
 
     shipped = defaultdict(float)
     for line_id, qty in _rows(
@@ -153,7 +158,8 @@ def _context(asof: date) -> dict:
         l["value_share"] = (l["value"] * l["need"] / order_need[l["order"]]
                             if order_need[l["order"]] else 0.0)
 
-    return {"asof": asof, "lots": lots, "bom": bom, "lines": lines, "category": category}
+    return {"asof": asof, "lots": lots, "bom": bom, "lines": lines,
+            "category": category, "pname": pname, "family": family}
 
 
 def _zone_of(ctx: dict, part: str) -> str:
@@ -442,6 +448,7 @@ def trace(asof=None, zones=None, peak_rh=90.0, hours=12, min_days=MIN_DAYS) -> s
         if len(detail) < 40:
             detail.append({
                 "order": m["order"], "line": line, "product": m["prod"],
+                "productName": ctx["pname"].get(m["prod"], ""),
                 "value": round(m["value_share"], 2),
                 "verdict": ("HOLD_AND_NOTIFY" if line not in after["packed"]
                             else "SWAP_LOT" if any(lot in holds for lot in m["lots"])
@@ -475,6 +482,107 @@ def trace(asof=None, zones=None, peak_rh=90.0, hours=12, min_days=MIN_DAYS) -> s
             "humidity sensitivity weights are operational assumptions, not physical constants",
             "zones are synthetic: the dataset has no warehouse zone master data",
         ],
+    }
+
+
+def bi(asof=None, zones=None, peak_rh=90.0, hours=12, min_days=MIN_DAYS) -> str:
+    """The same decisions as /trace, flattened for a BI tool.
+
+    Tableau and Power BI cannot chart a nested payload, and a reviewer should not have to
+    copy numbers out of JSON. One table per chart, snake_case columns, no nesting:
+
+      baskets      every shippable line before the event, with its verdict and value
+      holds        every lot put on quality hold, in full (no 20-row cap)
+      bottlenecks  the parts whose shortage blocks the most baskets
+      policy       packable baskets and shippable value per shelf-life window
+      kpis         one metric per row, for number tiles
+
+    tools/make_bi_csv.py writes these to bi/*.csv; bi/README.md says which sheet draws what.
+    """
+    a, err = _check_asof(asof)
+    if err:
+        return err
+    zone_set = {z.strip() for z in (zones or "ZONE-CANDY,ZONE-COOKIES").split(",") if z.strip()}
+    ctx = _context(a)
+    base = _allocate(ctx, set(), int(min_days))
+    holds = _holds_for_event(ctx, zone_set, float(peak_rh), int(hours))
+    after = _allocate(ctx, set(holds), int(min_days))
+
+    baskets = []
+    lost_value = 0.0
+    for line in sorted(base["packed"], key=lambda l: (base["meta"][l]["order"], l)):
+        m = base["meta"][line]
+        still_packed = line in after["packed"]
+        touched = any(lot in holds for lot in m["lots"])
+        verdict = ("HOLD_AND_NOTIFY" if not still_packed
+                   else "SWAP_LOT" if touched else "SHIP_AS_IS")
+        if not still_packed:
+            lost_value += m["value_share"]
+        rep = after["meta"].get(line, {})
+        baskets.append({
+            "order": m["order"], "line": line,
+            "product": m["prod"], "product_name": ctx["pname"].get(m["prod"], ""),
+            "family": ctx["family"].get(m["prod"], ""),
+            "category": ctx["category"].get(m["prod"], ""),
+            "verdict": verdict,
+            "value": round(m["value_share"], 2),
+            "value_lost": round(m["value_share"], 2) if not still_packed else 0.0,
+            "component_count": len(m["lots"]),
+            "lots_before": " > ".join(m["lots"]),
+            "lots_after": " > ".join(rep.get("lots", [])),
+            "lots_replaced": sum(1 for x, y in zip(m["lots"], rep.get("lots", [])) if x != y),
+            "blocked_by": rep.get("blockedBy") or "",
+        })
+
+    hold_rows = [{
+        "lot": k, "part": v["part"], "part_name": ctx["pname"].get(v["part"], ""),
+        "category": v["category"], "zone": v["zone"], "units": v["units"],
+        "remaining_days": v["remainingDays"], "expiration": v["expiration"],
+    } for k, v in sorted(holds.items(), key=lambda kv: (kv[1]["category"], kv[1]["part"]))]
+
+    # Deliberately without holds: this is the same comparison /policy makes (542/419/343), so a
+    # chart built on it cannot contradict the policy table in the README.
+    pol = []
+    for days in (0, 21, 35):
+        r = _allocate(ctx, set(), days)
+        pol.append({"window_days": days, "packable": len(r["packed"]),
+                    "blocked": r["lines"] - len(r["packed"]),
+                    "value_packable": round(r["value"], 2)})
+
+    lay = layers(ctx, holds)
+    kpis = [
+        ("humidity_peak_rh", "event", round(float(peak_rh), 1), "%"),
+        ("event_hours", "event", int(hours), "h"),
+        ("packable_before", "plan", len(base["packed"]), "baskets"),
+        ("packable_after", "plan", len(after["packed"]), "baskets"),
+        ("baskets_lost", "damage", len(base["packed"]) - len(after["packed"]), "baskets"),
+        ("value_before", "plan", round(base["value"], 2), "USD"),
+        ("value_after", "plan", round(after["value"], 2), "USD"),
+        ("value_lost", "damage", round(lost_value, 2), "USD"),
+        ("lots_on_hold", "hold", len(holds), "lots"),
+        ("units_on_hold", "hold", round(sum(h["units"] for h in holds.values()), 1), "units"),
+        ("ship_as_is", "verdict", sum(1 for b in baskets if b["verdict"] == "SHIP_AS_IS"), "baskets"),
+        ("swap_lot", "verdict", sum(1 for b in baskets if b["verdict"] == "SWAP_LOT"), "baskets"),
+        ("hold_and_notify", "verdict", sum(1 for b in baskets if b["verdict"] == "HOLD_AND_NOTIFY"), "baskets"),
+        ("in_stock_orders", "layer", lay["inStockOrders"], "orders"),
+        ("in_transit_shipments", "layer", lay["inTransitShipments"], "shipments"),
+        ("delivered_shipments", "layer", lay["deliveredShipments"], "shipments"),
+    ]
+
+    return {
+        "asOf": str(a), "ruleVersion": RULE_VERSION,
+        "event": {"zones": sorted(zone_set), "peakRh": float(peak_rh), "hours": int(hours)},
+        "kpis": [{"metric": m, "group": g, "value": v, "unit": u} for m, g, v, u in kpis],
+        "baskets": baskets,
+        "holds": hold_rows,
+        "bottlenecks": [{
+            "part": p, "part_name": ctx["pname"].get(p, ""),
+            "category": ctx["category"].get(p, ""), "baskets_blocked": n,
+        } for p, n in after["missing"].most_common(6)],
+        "policy": pol,
+        "note": "one row per thing a chart needs; there is no nesting below this line. "
+                "baskets = the 419 lines that were shippable before the event; "
+                "the lines that were already blocked never enter this table.",
     }
 
 

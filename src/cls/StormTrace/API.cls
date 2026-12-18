@@ -17,6 +17,7 @@ XData UrlMap [ XMLNamespace = "http://www.intersystems.com/urlmap" ]
 <Route Url="/dashboard" Method="GET" Call="Dashboard"/>
 <Route Url="/trace" Method="GET" Call="Trace"/>
 <Route Url="/receipt" Method="GET" Call="Receipt"/>
+<Route Url="/bi" Method="GET" Call="Bi"/>
 <Route Url="/receipt/view" Method="GET" Call="ReceiptView"/>
 <Route Url="/schema" Method="GET" Call="Schema"/>
 <Route Url="/counts" Method="GET" Call="Counts"/>
@@ -269,6 +270,14 @@ ClassMethod DraftsAdd() As %Status
 ClassMethod Ui() As %Status
 {
     Quit ..ServeHtml("/opt/stormtrace/ui/index.html")
+}
+
+ClassMethod Bi() As %Status
+{
+    Do ..Json()
+    Write ..Dumps(..Engine().bi(..Param("asOf"), ..Param("zones"),
+        ..Param("peakRh", "90"), ..Param("hours", "12")))
+    Quit $$$OK
 }
 
 ClassMethod ReceiptView() As %Status

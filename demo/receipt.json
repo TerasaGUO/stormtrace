@@ -4,7 +4,7 @@
     "humidity sensitivity weights are operational assumptions, not physical constants",
     "zones are synthetic: the dataset has no warehouse zone master data"
   ],
-  "checksum": "36acdd8225a3fd1ec64ce215005845dbba2a1aeeb8717ef69139ecc7b4b9febd",
+  "checksum": "2ffccac30e2ad883681dbf9d96cbbd9e1865e94c54021cce401961fc2fe8ba6c",
   "generatedBy": "SCO/SC_Data",
   "payload": {
     "afterEvent": {
@@ -49,6 +49,7 @@
           "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"
         ],
         "product": "PROD002",
+        "productName": "Peppermint Lovers Basket",
         "replacementLots": [
           "fcfaf48c-bf46-4329-b07e-d81b3103e5c4",
           "a19888ce-e9a9-4f0a-8783-a5829e81bd03",
@@ -69,6 +70,7 @@
           "8cd72e81-7c4b-453c-bb15-e2a4f21740c0"
         ],
         "product": "PROD007",
+        "productName": "Winter Wonderland Grand Basket",
         "replacementLots": [
           "111f92ef-a269-4ef6-8e60-475015b0d418",
           "0ffff886-2f11-440c-838c-7936e1f4c0b0",
@@ -89,6 +91,7 @@
           "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"
         ],
         "product": "PROD005",
+        "productName": "Nutcracker Nut Sampler",
         "replacementLots": [
           "6742eed0-28ce-41d8-9e13-4f691b079fe2",
           "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab",
@@ -109,6 +112,7 @@
           "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"
         ],
         "product": "PROD005",
+        "productName": "Nutcracker Nut Sampler",
         "replacementLots": [
           "6742eed0-28ce-41d8-9e13-4f691b079fe2",
           "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab",
@@ -129,6 +133,7 @@
           "51ca52a8-a489-4d56-87fe-01083852c8cb"
         ],
         "product": "PROD006",
+        "productName": "Fireside Snack Box",
         "replacementLots": [
           "6d9a80a5-f2c8-484d-b9bd-c040b7e480ee",
           "05889868-3f55-44bb-983c-ad194380f269",
@@ -149,6 +154,7 @@
           "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"
         ],
         "product": "PROD005",
+        "productName": "Nutcracker Nut Sampler",
         "replacementLots": [
           "6742eed0-28ce-41d8-9e13-4f691b079fe2",
           "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab",
@@ -169,6 +175,7 @@
           "1c9129bd-4003-4e36-a232-46e49e7400e1"
         ],
         "product": "PROD003",
+        "productName": "Chocolate Deluxe Basket",
         "replacementLots": [
           "0ffff886-2f11-440c-838c-7936e1f4c0b0",
           "df50ef52-95c6-4b01-bcd0-c7b986a7708b",
@@ -189,6 +196,7 @@
           "263260df-84be-437a-b740-1f8270d31c72"
         ],
         "product": "PROD008",
+        "productName": "Office Party Sharing Tray",
         "replacementLots": [
           "111f92ef-a269-4ef6-8e60-475015b0d418",
           "dc6f93ce-da61-45e7-badb-731c83143546",
@@ -209,6 +217,7 @@
           "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"
         ],
         "product": "PROD005",
+        "productName": "Nutcracker Nut Sampler",
         "replacementLots": [
           "6742eed0-28ce-41d8-9e13-4f691b079fe2",
           "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab",
@@ -229,6 +238,7 @@
           "51ca52a8-a489-4d56-87fe-01083852c8cb"
         ],
         "product": "PROD006",
+        "productName": "Fireside Snack Box",
         "replacementLots": [
           "6d9a80a5-f2c8-484d-b9bd-c040b7e480ee",
           "05889868-3f55-44bb-983c-ad194380f269",
@@ -249,6 +259,7 @@
           "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"
         ],
         "product": "PROD002",
+        "productName": "Peppermint Lovers Basket",
         "replacementLots": [
           "179458b8-4e8d-4c9a-9d5d-e45fe68c8012",
           "a19888ce-e9a9-4f0a-8783-a5829e81bd03",
@@ -269,6 +280,7 @@
           "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"
         ],
         "product": "PROD004",
+        "productName": "Gingerbread House Kit Basket",
         "replacementLots": [
           "efc9a110-86dc-4a39-a477-10e2a92ae18d",
           "2ab86b85-ed69-4148-91e5-8062711331f0",
@@ -289,6 +301,7 @@
           "51ca52a8-a489-4d56-87fe-01083852c8cb"
         ],
         "product": "PROD001",
+        "productName": "Classic Holiday Cookie Basket",
         "replacementLots": [
           "111f92ef-a269-4ef6-8e60-475015b0d418",
           "258f96f8-0007-4008-9ec4-00623a2778ea",
@@ -309,6 +322,7 @@
           "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"
         ],
         "product": "PROD005",
+        "productName": "Nutcracker Nut Sampler",
         "replacementLots": [
           "6742eed0-28ce-41d8-9e13-4f691b079fe2",
           "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab",
@@ -329,6 +343,7 @@
           "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"
         ],
         "product": "PROD005",
+        "productName": "Nutcracker Nut Sampler",
         "replacementLots": [
           "6742eed0-28ce-41d8-9e13-4f691b079fe2",
           "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab",
@@ -349,6 +364,7 @@
           "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"
         ],
         "product": "PROD005",
+        "productName": "Nutcracker Nut Sampler",
         "replacementLots": [
           "6742eed0-28ce-41d8-9e13-4f691b079fe2",
           "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab",
@@ -369,6 +385,7 @@
           "51ca52a8-a489-4d56-87fe-01083852c8cb"
         ],
         "product": "PROD001",
+        "productName": "Classic Holiday Cookie Basket",
         "replacementLots": [
           "111f92ef-a269-4ef6-8e60-475015b0d418",
           "258f96f8-0007-4008-9ec4-00623a2778ea",
@@ -389,6 +406,7 @@
           "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"
         ],
         "product": "PROD005",
+        "productName": "Nutcracker Nut Sampler",
         "replacementLots": [
           "6742eed0-28ce-41d8-9e13-4f691b079fe2",
           "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab",
@@ -409,6 +427,7 @@
           "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"
         ],
         "product": "PROD002",
+        "productName": "Peppermint Lovers Basket",
         "replacementLots": [
           "f87343b0-d275-4770-9254-e51b2d37b67b",
           "a19888ce-e9a9-4f0a-8783-a5829e81bd03",
@@ -429,6 +448,7 @@
           "51ca52a8-a489-4d56-87fe-01083852c8cb"
         ],
         "product": "PROD001",
+        "productName": "Classic Holiday Cookie Basket",
         "replacementLots": [
           "111f92ef-a269-4ef6-8e60-475015b0d418",
           "dc6f93ce-da61-45e7-badb-731c83143546",
@@ -449,6 +469,7 @@
           "1c9129bd-4003-4e36-a232-46e49e7400e1"
         ],
         "product": "PROD003",
+        "productName": "Chocolate Deluxe Basket",
         "replacementLots": [
           "0ffff886-2f11-440c-838c-7936e1f4c0b0",
           "df50ef52-95c6-4b01-bcd0-c7b986a7708b",
@@ -469,6 +490,7 @@
           "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"
         ],
         "product": "PROD005",
+        "productName": "Nutcracker Nut Sampler",
         "replacementLots": [
           "6742eed0-28ce-41d8-9e13-4f691b079fe2",
           "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab",
@@ -489,6 +511,7 @@
           "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"
         ],
         "product": "PROD002",
+        "productName": "Peppermint Lovers Basket",
         "replacementLots": [
           "6a92ae54-33e3-4b81-ba6e-a369ce53ad45",
           "a19888ce-e9a9-4f0a-8783-a5829e81bd03",
@@ -509,6 +532,7 @@
           "263260df-84be-437a-b740-1f8270d31c72"
         ],
         "product": "PROD008",
+        "productName": "Office Party Sharing Tray",
         "replacementLots": [
           "111f92ef-a269-4ef6-8e60-475015b0d418",
           "258f96f8-0007-4008-9ec4-00623a2778ea",
@@ -529,6 +553,7 @@
           "51ca52a8-a489-4d56-87fe-01083852c8cb"
         ],
         "product": "PROD001",
+        "productName": "Classic Holiday Cookie Basket",
         "replacementLots": [
           "111f92ef-a269-4ef6-8e60-475015b0d418",
           "258f96f8-0007-4008-9ec4-00623a2778ea",
@@ -549,6 +574,7 @@
           "263260df-84be-437a-b740-1f8270d31c72"
         ],
         "product": "PROD008",
+        "productName": "Office Party Sharing Tray",
         "replacementLots": [
           "111f92ef-a269-4ef6-8e60-475015b0d418",
           "258f96f8-0007-4008-9ec4-00623a2778ea",
@@ -569,6 +595,7 @@
           "51ca52a8-a489-4d56-87fe-01083852c8cb"
         ],
         "product": "PROD006",
+        "productName": "Fireside Snack Box",
         "replacementLots": [
           "6d9a80a5-f2c8-484d-b9bd-c040b7e480ee",
           "05889868-3f55-44bb-983c-ad194380f269",
@@ -589,6 +616,7 @@
           "51ca52a8-a489-4d56-87fe-01083852c8cb"
         ],
         "product": "PROD001",
+        "productName": "Classic Holiday Cookie Basket",
         "replacementLots": [
           "111f92ef-a269-4ef6-8e60-475015b0d418",
           "2ab86b85-ed69-4148-91e5-8062711331f0",
@@ -609,6 +637,7 @@
           "51ca52a8-a489-4d56-87fe-01083852c8cb"
         ],
         "product": "PROD001",
+        "productName": "Classic Holiday Cookie Basket",
         "replacementLots": [],
         "value": 64.99,
         "verdict": "HOLD_AND_NOTIFY"
@@ -624,6 +653,7 @@
           "51ca52a8-a489-4d56-87fe-01083852c8cb"
         ],
         "product": "PROD006",
+        "productName": "Fireside Snack Box",
         "replacementLots": [
           "6d9a80a5-f2c8-484d-b9bd-c040b7e480ee",
           "05889868-3f55-44bb-983c-ad194380f269",
@@ -644,6 +674,7 @@
           "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"
         ],
         "product": "PROD002",
+        "productName": "Peppermint Lovers Basket",
         "replacementLots": [
           "6a92ae54-33e3-4b81-ba6e-a369ce53ad45",
           "a19888ce-e9a9-4f0a-8783-a5829e81bd03",
@@ -664,6 +695,7 @@
           "51ca52a8-a489-4d56-87fe-01083852c8cb"
         ],
         "product": "PROD001",
+        "productName": "Classic Holiday Cookie Basket",
         "replacementLots": [
           "111f92ef-a269-4ef6-8e60-475015b0d418",
           "258f96f8-0007-4008-9ec4-00623a2778ea",
@@ -684,6 +716,7 @@
           "51ca52a8-a489-4d56-87fe-01083852c8cb"
         ],
         "product": "PROD006",
+        "productName": "Fireside Snack Box",
         "replacementLots": [
           "6d9a80a5-f2c8-484d-b9bd-c040b7e480ee",
           "05889868-3f55-44bb-983c-ad194380f269",
@@ -704,6 +737,7 @@
           "51ca52a8-a489-4d56-87fe-01083852c8cb"
         ],
         "product": "PROD006",
+        "productName": "Fireside Snack Box",
         "replacementLots": [
           "6d9a80a5-f2c8-484d-b9bd-c040b7e480ee",
           "05889868-3f55-44bb-983c-ad194380f269",
@@ -724,6 +758,7 @@
           "263260df-84be-437a-b740-1f8270d31c72"
         ],
         "product": "PROD008",
+        "productName": "Office Party Sharing Tray",
         "replacementLots": [
           "111f92ef-a269-4ef6-8e60-475015b0d418",
           "258f96f8-0007-4008-9ec4-00623a2778ea",
@@ -744,6 +779,7 @@
           "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"
         ],
         "product": "PROD005",
+        "productName": "Nutcracker Nut Sampler",
         "replacementLots": [
           "6742eed0-28ce-41d8-9e13-4f691b079fe2",
           "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab",
@@ -764,6 +800,7 @@
           "1c9129bd-4003-4e36-a232-46e49e7400e1"
         ],
         "product": "PROD003",
+        "productName": "Chocolate Deluxe Basket",
         "replacementLots": [
           "0ffff886-2f11-440c-838c-7936e1f4c0b0",
           "bf128dea-1cfb-48a7-8823-7ca1196bc432",
@@ -784,6 +821,7 @@
           "263260df-84be-437a-b740-1f8270d31c72"
         ],
         "product": "PROD008",
+        "productName": "Office Party Sharing Tray",
         "replacementLots": [],
         "value": 57.49,
         "verdict": "HOLD_AND_NOTIFY"
@@ -799,6 +837,7 @@
           "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"
         ],
         "product": "PROD005",
+        "productName": "Nutcracker Nut Sampler",
         "replacementLots": [
           "6742eed0-28ce-41d8-9e13-4f691b079fe2",
           "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab",
@@ -819,6 +858,7 @@
           "263260df-84be-437a-b740-1f8270d31c72"
         ],
         "product": "PROD008",
+        "productName": "Office Party Sharing Tray",
         "replacementLots": [],
         "value": 49.99,
         "verdict": "HOLD_AND_NOTIFY"

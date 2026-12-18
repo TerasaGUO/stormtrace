@@ -19,6 +19,7 @@ an unparsable date is rejected with an `error` field rather than silently defaul
 | `GET /trace?asOf=&zones=&peakRh=&hours=` | **the main function**: event → hold → verdict → three layers → receipt body |
 | `GET /receipt?asOf=&zones=&peakRh=&hours=` | the same as `/trace`, wrapped with `checksum` and served as a download |
 | `GET /receipt/view?asOf=` | the same receipt, rendered as an HTML page a non-technical reader can follow |
+| `GET /bi?asOf=&zones=&peakRh=&hours=` | the same decisions flattened for a BI tool: baskets / holds / bottlenecks / policy / kpis, one row per chart element |
 | `GET /counts` | row count per `SC_Data` table (proves the data is real, not a CSV shortcut) |
 | `GET /schema` | table → column list for `SC_Data` |
 | `GET /probe?q=` , `GET /dbg?fn=` | diagnostics (raw SQL / traceback). Delete these first in production. |

@@ -1,0 +1,17 @@
+﻿metric,group,value,unit
+humidity_peak_rh,event,90.0,%
+event_hours,event,12,h
+packable_before,plan,419,baskets
+packable_after,plan,393,baskets
+baskets_lost,damage,26,baskets
+value_before,plan,25321.57,USD
+value_after,plan,24045.99,USD
+value_lost,damage,2692.8,USD
+lots_on_hold,hold,21,lots
+units_on_hold,hold,28561.0,units
+ship_as_is,verdict,243,baskets
+swap_lot,verdict,123,baskets
+hold_and_notify,verdict,53,baskets
+in_stock_orders,layer,504,orders
+in_transit_shipments,layer,270,shipments
+delivered_shipments,layer,3934,shipments

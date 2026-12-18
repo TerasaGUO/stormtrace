@@ -1,0 +1,12 @@
+{
+  "asOf": "2026-12-11",
+  "ruleVersion": "2026.12-d0",
+  "event": {
+    "zones": [
+      "ZONE-CANDY",
+      "ZONE-COOKIES"
+    ],
+    "peakRh": 90.0,
+    "hours": 12
+  }
+}
