@@ -1,5 +1,7 @@
 # StormTrace — after the humidity alert, what happens to the baskets?
 
+<p align="center"><img src="docs/img/logo.png" width="168" alt="StormTrace"></p>
+
 > Entry for the InterSystems Programming Contest: **Holiday Rush Supply Chain**.
 > Runs on Supply Chain Orchestrator Community Edition 2026.1 with one command.
 > `./run_all.sh` builds the containers, loads the official dataset into `SC_Data`, bootstraps the REST app and prints eleven green checks.
