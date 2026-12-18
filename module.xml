@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Export generator="IRIS" version="26">
+  <Document name="stormtrace.ZPM">
+    <Module>
+      <Name>stormtrace</Name>
+      <Version>1.0.0</Version>
+      <Description>StormTrace - humidity-event decision engine for InterSystems Supply Chain Orchestrator</Description>
+      <Keywords>supply-chain,orchestrator,humidity,quality-hold,decisions</Keywords>
+      <Author>
+        <Person>TerasaGUO</Person>
+        <Organization>StormTrace</Organization>
+        <Copyright>2026 TerasaGUO</Copyright>
+        <License>MIT</License>
+      </Author>
+      <Packaging>module</Packaging>
+      <SourcesRoot>src/cls</SourcesRoot>
+    </Module>
+  </Document>
+</Export>

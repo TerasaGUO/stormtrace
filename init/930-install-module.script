@@ -1,0 +1,11 @@
+zn "%SYS"
+set root="/opt/ipm-src/src"
+set c='##class(%Dictionary.ClassDefinition).%ExistsId("%IPM.Main")
+do:c $system.OBJ.Load(root_"/inc/IPM/Common.inc","ck",.e0)
+do:c $system.OBJ.Load(root_"/inc/IPM/Formatting.inc","ck",.e0)
+do:c $system.OBJ.LoadDir(root_"/cls","ck",.e1,1)
+do:c $system.OBJ.LoadDir(root_"/cls","ck",.e2,1)
+write $ZF(-100,"/shell","iris","merge","IRIS","/merge.cpf"),!
+zn "SC"
+do ##class(%IPM.Main).Shell("load /opt/stormtrace-module")
+halt

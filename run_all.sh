@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # StormTrace one-command self-check.
-#   ./run_all.sh          fetch data, start everything, run the 9 checks
-#   ./run_all.sh --check  run the 9 checks against an already-running stack
+#   ./run_all.sh          fetch data, start everything, run the 11 checks
+#   ./run_all.sh --check  run the 11 checks against an already-running stack
 #
-# Reviewer path: see nine CHECK ... ok lines, then open http://localhost:52773/stormtrace/
+# Reviewer path: see eleven CHECK ... ok lines, then open http://localhost:52773/stormtrace/
 set -uo pipefail
 cd "$(dirname "$0")"
 
@@ -50,7 +50,7 @@ fi
 # bootstrap steps are executed explicitly here (all of them are idempotent)
 if [ "${1:-}" != "--check" ]; then
   echo "== bootstrapping (classes -> data -> web app)"
-  for f in 900-load-classes 910-load-data 920-webapp; do
+  for f in 900-load-classes 910-load-data 920-webapp 930-install-module; do
     printf '   %-18s ' "$f"
     if docker compose exec -T sco bash -c "iris session IRIS -U SC < /docker-entrypoint-initdb.d/$f.script" >/tmp/stormtrace-$f.log 2>&1; then
       echo ok
@@ -115,6 +115,27 @@ pol=$(jd "/policy?asOf=$ASOF" '"/".join(str(r["packable"]) for r in d["policies"
 ui=$(curl -sS --max-time 20 -o /dev/null -w '%{http_code}' "$BASE/")
 [ "$ui" = "200" ] && ok "ui served" "GET $BASE/ -> 200 (open it in a browser)" \
                   || bad "ui served" "GET $BASE/ -> $ui"
+
+# 10 — the app is also installable as an IPM module inside the SC namespace
+if command -v docker >/dev/null 2>&1; then
+  mods=$(docker compose exec -T sco bash -c \
+    'iris session IRIS -U SC < /docker-entrypoint-initdb.d/940-list-modules.script' 2>&1 \
+    | sed 's/\x1b\[[0-9;]*m//g')
+  ver=$(printf '%s\n' "$mods" | awk '$1=="stormtrace"{print $2}' | head -1)
+  [ -n "$ver" ] && ok "ipm module" "zpm list -> stormtrace $ver (installed in SC)" \
+                || bad "ipm module" "stormtrace not found by zpm in SC"
+else
+  bad "ipm module" "docker CLI not available"
+fi
+
+# 11 — transient data (Ideas Portal DPI-I-393): a stale reading is never served
+zone="CHK-$$"
+j "/readings/add?zone=$zone&humidity=95&ageHours=13" >/dev/null
+ttlrule=$(jd "/transient/status" 'd["readings"]["rule"]')
+gone=$(jd "/readings" "\"$zone\" not in [r[\"zone\"] for r in d]")
+[ "$ttlrule" = "12h" ] && [ "$gone" = "True" ] \
+  && ok "transient ttl" "12h rule; a 13h-old reading is purged, not served" \
+  || bad "transient ttl" "rule=$ttlrule stale_row_returned=$([ "$gone" = "True" ] && echo no || echo yes)"
 
 echo
 echo "PASS=$PASS FAIL=$FAIL"

@@ -114,6 +114,19 @@
   </div>
 
   <div class="panel">
+    <h2>How fresh is the data behind these decisions</h2>
+    <table>
+      <thead><tr><th>store</th><th>rule</th><th>live</th><th>expired</th><th>next expiry</th></tr></thead>
+      <tbody id="freshness"></tbody>
+    </table>
+    <div class="note">
+      Sensor readings live 12 hours and decision drafts 24 (Ideas Portal DPI-I-393). Expired rows
+      are purged before anything reads them, so a stale 90% RH reading cannot keep lots on
+      quality hold for a storm that already passed.
+    </div>
+  </div>
+
+  <div class="panel">
     <h2>Where the shortage sits</h2>
     <table>
       <thead><tr><th>component</th><th>baskets blocked</th></tr></thead>
@@ -140,10 +153,11 @@ async function runStorm() {
   const asOf = $("asof").value;
   $("run").disabled = true;
   try {
-    const [t, d, p] = await Promise.all([
+    const [t, d, p, fr] = await Promise.all([
       api(`/trace?asOf=${asOf}`),
       api(`/dashboard?asOf=${asOf}`),
       api(`/policy?asOf=${asOf}`),
+      api(`/transient/status`),
     ]);
     if (t.error) throw new Error(t.error);
 
@@ -165,6 +179,10 @@ async function runStorm() {
     $("l-units").textContent = "orders / shipments / shipments — " +
       t.layers.openOrderLines.toLocaleString() + " open lines, " +
       t.layers.shippedLines.toLocaleString() + " shipped lines";
+
+    $("freshness").innerHTML = [["readings", fr.readings], ["drafts", fr.drafts]]
+      .map(([name, row]) => `<tr><td>${name}</td><td>${row.rule}</td><td>${row.live}</td>` +
+        `<td>${row.expired}</td><td>${row.nextExpiry || "—"}</td></tr>`).join("");
 
     $("storm").innerHTML =
       `<tr><td>before</td><td>${base.packable}</td><td>${base.blocked}</td><td>$${base.valuePackable.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</td></tr>` +

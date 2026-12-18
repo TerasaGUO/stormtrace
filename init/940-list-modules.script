@@ -1,0 +1,3 @@
+zn "SC"
+do ##class(%IPM.Main).Shell("list")
+halt

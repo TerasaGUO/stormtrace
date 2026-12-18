@@ -39,12 +39,21 @@ ClassMethod Role() As %Status
 /// A database resource is NOT an SQL privilege: table privileges are a separate axis,
 /// so without this the API fails with
 /// "User UnknownUser is not privileged for the operation".
+/// SC_Data is the read-only SCO model; StormTrace_Data holds the transient tables
+/// (sensor readings and decision drafts) and therefore needs write privileges too.
 ClassMethod Grant() As %Status
 {
     New $namespace
     Set $namespace = "SC"
+    Set tSC = ..GrantSQL("GRANT SELECT ON SCHEMA SC_Data TO StormTraceDemo")
+    If $$$ISERR(tSC) Quit tSC
+    Quit ..GrantSQL("GRANT SELECT, INSERT, UPDATE, DELETE ON SCHEMA StormTrace_Data TO StormTraceDemo")
+}
+
+ClassMethod GrantSQL(pSQL As %String) As %Status
+{
     Set tStmt = ##class(%SQL.Statement).%New()
-    Set tSC = tStmt.%Prepare("GRANT SELECT ON SCHEMA SC_Data TO StormTraceDemo")
+    Set tSC = tStmt.%Prepare(pSQL)
     If $$$ISERR(tSC) Quit tSC
     Set tRS = tStmt.%Execute()
     If tRS.%SQLCODE < 0 Quit $$$ERROR($$$SQLError, tRS.%SQLCODE, tRS.%Message)

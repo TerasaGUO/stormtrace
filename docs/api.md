@@ -147,6 +147,25 @@ python3 tools/verify_receipt.py receipt.json
 
 A sample is committed at [`receipts/sco-receipt-2026-12-11.json`](../receipts/sco-receipt-2026-12-11.json).
 
+## `/transient/status` and `/transient/rule` — data that expires
+
+```json
+{"readings":{"rule":"12h","ttlSeconds":43200,"live":3,"expired":0,"nextExpiry":"2026-12-18 12:52:34"},
+ "drafts":{"rule":"24h","ttlSeconds":86400,"live":0,"expired":0,"nextExpiry":""}}
+```
+
+`GET /transient/rule?expr=1h:10m` parses a retention rule — `<n><unit>` segments joined by `:`,
+units `s/m/h/d` — and returns `{"expr":"1h:10m","seconds":4200}`. Bad input is HTTP 400, not a
+silent zero.
+
+`GET /readings` and `GET /drafts` return only rows whose lifetime has not run out; expired rows
+are purged before the query answers, so a caller never has to filter by time itself.
+`GET /readings/add?zone=&humidity=&ageHours=&source=` and
+`GET /drafts/add?order=&verdict=&note=&ageHours=` create rows, `ageHours` back-dating them for
+review. Expiry is anchored on when the reading was *taken*, not on when it was uploaded.
+Implemented for Ideas Portal [#DPI-I-393](https://ideas.intersystems.com/ideas/DPI-I-393) —
+see [`ideas-DPI-I-393.md`](ideas-DPI-I-393.md).
+
 ## Errors
 
 Bad input returns `{"error": "..."}` with HTTP 400 (e.g. `item` missing, unparsable `asOf`).
