@@ -1,7 +1,7 @@
 # IPM module installation
 
 StormTrace ships both as a Docker stack and as an IPM package. `module.xml` at the repo root
-declares `stormtrace 1.0.1`; `zpm "load"` in the `SC` namespace produces the same
+declares `stormtrace 1.0.2`; `zpm "load"` in the `SC` namespace produces the same
 `StormTrace.*` classes the Docker bootstrap compiles, so the REST app behaves identically.
 
 ```
@@ -58,14 +58,14 @@ codes, `run_all.sh` strips them (`sed 's/\x1b\[[0-9;]*m//g'`) before matching `s
 
 ## Verification
 
-`run_all.sh` check 10 (`CHECK ipm module`) asserts that `zpm list` reports `stormtrace 1.0.1`
+`run_all.sh` check 10 (`CHECK ipm module`) asserts that `zpm list` reports `stormtrace 1.0.2`
 in `SC`. It is part of the eleven checks, so a cold start that loses IPM fails loudly instead
 of quietly dropping the bonus:
 
 ```
 $ bash run_all.sh
 ...
-CHECK ipm module             ok    zpm list -> stormtrace 1.0.1 (installed in SC)
+CHECK ipm module             ok    zpm list -> stormtrace 1.0.2 (installed in SC)
 PASS=11 FAIL=0
 ```
 
@@ -77,3 +77,15 @@ The check needs the `docker` CLI on `PATH`; set
 The module installs the decision engine classes only. Data loading, the REST application and
 the demo grants are `StormTrace.Install`'s job and are not part of the package: a `zpm install`
 into an existing namespace is expected to leave the caller's data alone.
+
+## One more trap when re-loading by hand
+
+`zpm "load"` fails with `ERROR! SAX XML Parser Error: invalid document structure` if `module.xml`
+is not readable by the `iris` user. `docker cp` keeps the source file's mode, so a `600` copy makes
+`zpm` read an empty stream and blame the XML. Fix the mode, not the XML:
+
+```
+docker exec -u root stormtrace-sco chmod a+r /opt/stormtrace-module/module.xml
+```
+
+The image build sets this correctly; only a hand-copied `module.xml` hits it.

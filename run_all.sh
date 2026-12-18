@@ -7,6 +7,12 @@
 set -uo pipefail
 cd "$(dirname "$0")"
 
+# Docker Desktop on macOS often installs its CLI in ~/.docker/bin, which is not on PATH by default.
+for d in "$HOME/.docker/bin" /usr/local/bin /opt/homebrew/bin; do
+  [ -d "$d" ] && case ":$PATH:" in *":$d:"*) ;; *) PATH="$PATH:$d" ;; esac
+done
+export PATH
+
 BASE="${STORMTRACE_URL:-http://localhost:52773/stormtrace}"
 ASOF="${STORMTT_ASOF:-2026-12-11}"
 PASS=0
@@ -111,10 +117,13 @@ pol=$(jd "/policy?asOf=$ASOF" '"/".join(str(r["packable"]) for r in d["policies"
 [ "$pol" = "542/419/343" ] && ok "policy kernel" "0/21/35 days -> $pol packable" \
                            || bad "policy kernel" "got $pol, expected 542/419/343"
 
-# 9 — the one-page UI is actually served by the same REST app
+# 9 — both pages are served by the same REST app, and the receipt page is not blank
 ui=$(curl -sS --max-time 20 -o /dev/null -w '%{http_code}' "$BASE/")
-[ "$ui" = "200" ] && ok "ui served" "GET $BASE/ -> 200 (open it in a browser)" \
-                  || bad "ui served" "GET $BASE/ -> $ui"
+rv=$(curl -sS --max-time 20 -o /dev/null -w '%{http_code}' "$BASE/receipt/view?asOf=2026-12-11")
+rvbody=$(curl -sS --max-time 20 "$BASE/receipt/view?asOf=2026-12-11" | grep -c "decision receipt")
+[ "$ui" = "200" ] && [ "$rv" = "200" ] && [ "$rvbody" -ge 1 ] \
+  && ok "pages served" "dashboard 200, receipt view 200 (open $BASE/ in a browser)" \
+  || bad "pages served" "dashboard=$ui receipt-view=$rv receipt-body-marker=$rvbody"
 
 # 10 — the app is also installable as an IPM module inside the SC namespace
 if command -v docker >/dev/null 2>&1; then

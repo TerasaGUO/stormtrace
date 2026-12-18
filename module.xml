@@ -3,7 +3,7 @@
   <Document name="stormtrace.ZPM">
     <Module>
       <Name>stormtrace</Name>
-      <Version>1.0.1</Version>
+      <Version>1.0.2</Version>
       <Description>StormTrace - humidity-event decision engine for InterSystems Supply Chain Orchestrator</Description>
       <Keywords>supply-chain,orchestrator,humidity,quality-hold,decisions</Keywords>
       <Author>

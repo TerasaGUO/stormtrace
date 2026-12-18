@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Build a static copy of the dashboard for GitHub Pages.
+"""Build static copies of the two pages for GitHub Pages.
 
-The live dashboard is one HTML file that fetches four JSON endpoints. For a demo that anyone
-can open without IRIS, this script captures those responses once and inlines them, replacing
-`fetch` with a lookup table. The result is a single self-contained page in `demo/`.
+The live app is two HTML files that fetch JSON from the same REST app. For a demo anyone can
+open without IRIS, this script captures those responses once and inlines them, replacing `fetch`
+with a lookup table. Output: `demo/index.html` (dashboard) and `demo/receipt-view.html` (the
+receipt reader) plus `demo/receipt.json` for the download button.
 
     python3 tools/make_demo.py                       # against http://localhost:52773/stormtrace
     python3 tools/make_demo.py --base http://host/x  # against another running stack
@@ -19,13 +20,15 @@ ROUTES = ["/trace", "/dashboard", "/policy", "/transient/status"]
 ASOF = "2026-12-11"
 
 SHIM = """<script>
-// Static demo: the four API calls the page makes are answered from data captured when this
-// file was generated. Nothing here talks to IRIS. Regenerate with tools/make_demo.py.
+// Static demo: every API call the page makes is answered from data captured when this file was
+// generated. Nothing here talks to IRIS. Regenerate with tools/make_demo.py.
 const CAPTURED = __PAYLOAD__;
 const capturedAt = "__CAPTURED_AT__";
 window.fetch = function (url) {
   const u = new URL(url, location.href);
-  const key = u.pathname.replace(/^.*\\/stormtrace/, "") + (u.search || "");
+  const key = /\\/receipt$/.test(u.pathname)
+    ? "/receipt"
+    : u.pathname.replace(/^.*\\/stormtrace/, "") + (u.search || "");
   const body = CAPTURED[key];
   if (body === undefined) return Promise.resolve(new Response("{}", {status: 404}));
   return Promise.resolve(new Response(JSON.stringify(body), {
@@ -48,6 +51,11 @@ def get(base, path):
         return json.loads(r.read().decode("utf-8"))
 
 
+def inline(html, captured, stamp):
+    shim = SHIM.replace("__PAYLOAD__", json.dumps(captured)).replace("__CAPTURED_AT__", stamp)
+    return html.replace("<script>\n", shim + "<script>\n", 1)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default="http://localhost:52773/stormtrace")
@@ -58,22 +66,29 @@ def main():
         url = f"{route}?asOf={ASOF}" if route != "/transient/status" else route
         captured[url] = get(args.base, url)
         stamp = stamp or captured[url].get("asOf")
+    receipt = get(args.base, f"/receipt?asOf={ASOF}")
+    captured["/receipt"] = receipt
     print(f"captured {len(captured)} responses (asOf {stamp})", file=sys.stderr)
 
-    html = (ROOT / "src/ui/index.html").read_text()
-    shim = SHIM.replace("__PAYLOAD__", json.dumps(captured)).replace("__CAPTURED_AT__", stamp or "build time")
-    html = html.replace("<script>\nconst $ =", shim + "<script>\nconst $ =", 1)
-
-    # The receipt link points at a live endpoint; in the static copy it becomes a local file.
-    receipt = get(args.base, f"/receipt?asOf={ASOF}")
     out = ROOT / "demo"
     out.mkdir(exist_ok=True)
     (out / "receipt.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n")
-    html = html.replace('href="/stormtrace/receipt?asOf=2026-12-11"', 'href="receipt.json"')
 
-    (out / "index.html").write_text(html)
+    dash = inline((ROOT / "src/ui/index.html").read_text(), captured, stamp or "build time")
+    dash = dash.replace('href="/stormtrace/receipt?asOf=2026-12-11"', 'href="receipt.json"')
+    dash = dash.replace('href="/stormtrace/receipt/view?asOf=2026-12-11"', 'href="receipt-view.html"')
+    (out / "index.html").write_text(dash)
+
+    rv = inline((ROOT / "src/ui/receipt.html").read_text(), captured, stamp or "build time")
+    rv = rv.replace('href="/stormtrace/receipt?asOf=2026-12-11"', 'href="receipt.json"')
+    # the page re-points the download button at runtime; keep it on the bundled file here
+    rv = rv.replace('$("download").href = "/stormtrace/receipt?asOf=" + asOf;',
+                    '$("download").href = "receipt.json";')
+    rv = rv.replace('href="/stormtrace/"', 'href="index.html"')
+    (out / "receipt-view.html").write_text(rv)
+
     (out / ".nojekyll").write_text("")
-    print(f"wrote {out/'index.html'} ({len(html)//1024} KB)")
+    print(f"wrote {out/'index.html'} and {out/'receipt-view.html'}")
 
 
 if __name__ == "__main__":

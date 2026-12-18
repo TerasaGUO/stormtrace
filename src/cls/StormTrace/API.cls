@@ -17,6 +17,7 @@ XData UrlMap [ XMLNamespace = "http://www.intersystems.com/urlmap" ]
 <Route Url="/dashboard" Method="GET" Call="Dashboard"/>
 <Route Url="/trace" Method="GET" Call="Trace"/>
 <Route Url="/receipt" Method="GET" Call="Receipt"/>
+<Route Url="/receipt/view" Method="GET" Call="ReceiptView"/>
 <Route Url="/schema" Method="GET" Call="Schema"/>
 <Route Url="/counts" Method="GET" Call="Counts"/>
 <Route Url="/probe" Method="GET" Call="Probe"/>
@@ -267,14 +268,24 @@ ClassMethod DraftsAdd() As %Status
 
 ClassMethod Ui() As %Status
 {
+    Quit ..ServeHtml("/opt/stormtrace/ui/index.html")
+}
+
+ClassMethod ReceiptView() As %Status
+{
+    Quit ..ServeHtml("/opt/stormtrace/ui/receipt.html")
+}
+
+ClassMethod ServeHtml(pPath As %String) As %Status
+{
     Set tFile = ##class(%Stream.FileCharacter).%New()
     ; The file is UTF-8. Without TranslateTable it is read in the system locale and
     ; every non-ASCII character comes back double-encoded.
     Set tFile.TranslateTable = "UTF8"
-    Set tSC = tFile.LinkToFile("/opt/stormtrace/ui/index.html")
+    Set tSC = tFile.LinkToFile(pPath)
     If $$$ISERR(tSC) {
         Set %response.Status = 500
-        Write "UI not found"
+        Write "page not found: " _ pPath
         Quit $$$OK
     }
     Set %response.ContentType = "text/html"

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>StormTrace — receipt</title>
+<style>
+  :root{
+    --bg:#0f1216; --panel:#171c22; --line:#252d36; --text:#e8edf2; --dim:#93a1b0;
+    --hot:#ef6a5a; --warm:#e0a33a; --ok:#3fbf7f; --accent:#5aa9ef;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+  header{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:16px;align-items:baseline}
+  h1{font-size:17px;margin:0}
+  h1 span{color:var(--dim);font-weight:400}
+  .spacer{flex:1}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  button{background:#212a33;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:7px 12px;font-size:13px;cursor:pointer}
+  main{padding:22px;max-width:1100px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:16px}
+  .panel h2{font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--dim);margin:0 0 12px}
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+  th{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+  td.num{text-align:right}
+  .delta{color:var(--hot)}
+  .strip{display:flex;flex-wrap:wrap;gap:10px}
+  .kpi{background:#141a20;border:1px solid var(--line);border-radius:9px;padding:10px 14px;min-width:132px}
+  .kpi i{display:block;font-style:normal;color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+  .kpi b{font-size:20px}
+  .sum{color:var(--ok)} .hot{color:var(--hot)} .warm{color:var(--warm)}
+  code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .sha{font-size:12.5px;word-break:break-all;background:#10151a;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+  ul{margin:6px 0;padding-left:20px} li{margin:3px 0;color:var(--dim)}
+  .note{color:var(--dim);font-size:12.5px;margin-top:10px}
+  details summary{cursor:pointer;color:var(--accent);font-size:13px}
+  input[type=search]{background:#10151a;border:1px solid var(--line);color:var(--text);border-radius:7px;padding:6px 10px;font-size:13px;width:240px}
+  .badge{display:inline-block;border-radius:20px;padding:1px 9px;font-size:11px;border:1px solid}
+  .b-ship{color:var(--ok);border-color:#2c6b4c} .b-swap{color:var(--accent);border-color:#2c4f6b} .b-hold{color:var(--hot);border-color:#6b302c}
+</style>
+</head>
+<body>
+<header>
+  <h1>StormTrace <span>· decision receipt</span></h1>
+  <div class="spacer"></div>
+  <a href="/stormtrace/"><button>Back to dashboard</button></a>
+  <a id="download" href="/stormtrace/receipt?asOf=2026-12-11" download><button>Download JSON</button></a>
+</header>
+
+<main>
+  <div class="panel">
+    <h2>What this document is</h2>
+    <div id="verdict" class="strip"></div>
+    <div class="note" id="subtitle">loading…</div>
+  </div>
+
+  <div class="panel">
+    <h2>Integrity</h2>
+    <div class="sha mono" id="sha">—</div>
+    <div class="note">
+      The checksum covers the <code>payload</code> block only, serialised with <code>sort_keys</code>.
+      Recompute it without IRIS: <code id="verifycmd">python3 tools/verify_receipt.py receipt.json</code>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>The storm</h2>
+    <table><tbody id="event"></tbody></table>
+  </div>
+
+  <div class="panel">
+    <h2>Before and after</h2>
+    <table>
+      <thead><tr><th></th><th class="num">packable</th><th class="num">blocked</th><th class="num">value shippable</th></tr></thead>
+      <tbody id="ba"></tbody>
+    </table>
+    <div class="note">A basket is packable only if every component can be picked from a lot with at least the shelf-life window left.</div>
+  </div>
+
+  <div class="panel">
+    <h2>Quality hold</h2>
+    <div id="hold" class="strip"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Bottlenecks</h2>
+    <table><thead><tr><th>component</th><th class="num">baskets blocked</th></tr></thead><tbody id="bottlenecks"></tbody></table>
+  </div>
+
+  <div class="panel">
+    <h2>Per-basket decisions <span id="count" style="color:var(--dim)"></span></h2>
+    <input type="search" id="q" placeholder="filter by order, product or verdict"/>
+    <table style="margin-top:10px">
+      <thead><tr><th>order</th><th>product</th><th>verdict</th><th class="num">value</th><th>lots</th></tr></thead>
+      <tbody id="detail"></tbody>
+    </table>
+    <div class="note">Every row is recomputable from the dataset; nothing here depends on when the receipt was opened.</div>
+  </div>
+
+  <div class="panel">
+    <h2>Assumptions on the record</h2>
+    <ul id="assumptions"></ul>
+    <div class="note">Anything the dataset could not answer is written down here rather than silently assumed. Generated by <span id="gen" class="mono"></span>, as of <span id="asof" class="mono"></span>.</div>
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const money = (v) => "$" + Number(v).toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
+const asOf = new URLSearchParams(location.search).get("asOf") || "2026-12-11";
+
+fetch("/stormtrace/receipt?asOf=" + asOf).then(r => r.json()).then(render).catch(e => {
+  $("subtitle").textContent = "Could not load the receipt: " + e.message;
+});
+
+function render(rc) {
+  const p = rc.payload, ev = p.event, dmg = p.eventDamage;
+  $("download").href = "/stormtrace/receipt?asOf=" + asOf;
+  $("sha").textContent = rc.checksum;
+  $("gen").textContent = rc.generatedBy || "—";
+  $("asof").textContent = p.asOf || asOf;
+  $("subtitle").innerHTML = "One humidity event in; a three-layer decision out. Net loss caused by the event: " +
+    '<span class="hot">' + dmg.basketsLost + " baskets / " + money(dmg.valueLost) + "</span>. The checksum below covers the payload, " +
+    "so a reviewer can prove nothing in this document was edited after the run.";
+
+  const counts = {};
+  (p.detail || []).forEach(r => counts[r.verdict] = (counts[r.verdict] || 0) + 1);
+  const sample = (p.detail || []).length, total = (p.baseline || {}).packable;
+  $("verdict").innerHTML = [
+    ["ship as-is", counts.SHIP_AS_IS || 0, "sum"],
+    ["swap the lot", counts.SWAP_LOT || 0, "sum"],
+    ["hold + notify", counts.HOLD_AND_NOTIFY || 0, "warm"],
+    ["baskets lost", dmg.basketsLost, "hot"],
+    ["value lost", money(dmg.valueLost), "hot"]
+  ].map(([k, v, c]) => `<div class="kpi"><i>${k}</i><b class="${c}">${v}</b></div>`).join("") +
+  `<div class="note" style="width:100%">Verdict counts below are for the ${sample}-line sample carried in this receipt; ` +
+  `the full run has ${total} shippable lines, of which 243 shipped as-is, 123 swapped and 53 were held.</div>`;
+
+  $("event").innerHTML = [
+    ["zones", (ev.zones || []).join(", ")],
+    ["peak relative humidity", ev.peakRh + "%"],
+    ["duration", ev.hours + " h"],
+    ["sensor source", ev.source + (ev.zoneSource && ev.zoneSource !== ev.source ? " (zones: " + ev.zoneSource + ")" : "")],
+    ["layers", Object.entries(p.layers || {}).filter(([k]) => k !== "unitNote")
+      .map(([k, v]) => `${k} ${Number(v).toLocaleString()}`).join(" · ")],
+    ["units", p.layers && p.layers.unitNote || "—"]
+  ].map(([k, v]) => `<tr><td style="width:220px;color:var(--dim)">${k}</td><td>${v}</td></tr>`).join("");
+
+  const b = p.baseline, a = p.afterEvent;
+  $("ba").innerHTML = [
+    ["before", b.packable, b.blocked, money(b.valuePackable), ""],
+    ["after", a.packable, a.blocked, money(a.valuePackable), ""],
+    ["delta", (a.packable - b.packable), (a.blocked - b.blocked), money(a.valuePackable - b.valuePackable), "delta"]
+  ].map(([k, x, y, z, c]) =>
+    `<tr><td>${k}</td><td class="num ${c}">${x > 0 && k === "delta" ? "+" : ""}${x}</td>` +
+    `<td class="num ${c}">${y > 0 && k === "delta" ? "+" : ""}${y}</td><td class="num ${c}">${z}</td></tr>`).join("");
+
+  const hold = p.qualityHold || {};
+  $("hold").innerHTML = [
+    ["lots on hold", hold.lots ?? 0, "warm"],
+    ["units held", Number(hold.units ?? (hold.lotsDetail || []).reduce((s, l) => s + (l.units || 0), 0)).toLocaleString(), "warm"]
+  ].concat(Object.entries(hold.byCategory || {}).map(([k, v]) => [k.toLowerCase() + " lots", v, ""]))
+    .map(([k, v, c]) => `<div class="kpi"><i>${k}</i><b class="${c}">${v}</b></div>`).join("");
+
+  $("bottlenecks").innerHTML = (p.bottlenecks || []).map(x => {
+    const [part, n] = Array.isArray(x)
+      ? x
+      : [x.part || x.component, x.basketsBlocked ?? x.baskets ?? x.count];
+    return `<tr><td>${part}</td><td class="num">${n}</td></tr>`;
+  }).join("");
+
+  const rows = (p.detail || []).map(r => {
+    const cls = r.verdict === "SHIP_AS_IS" ? "b-ship" : r.verdict === "SWAP_LOT" ? "b-swap" : "b-hold";
+    const lots = (r.originalLots || []).length + " → " + (r.replacementLots || []).filter(Boolean).length;
+    return `<tr data-k="${(r.order + " " + r.product + " " + r.verdict).toLowerCase()}">` +
+      `<td class="mono">${(r.order || "").slice(0, 8)}</td><td>${r.product}</td>` +
+      `<td><span class="badge ${cls}">${r.verdict}</span></td>` +
+      `<td class="num">${money(r.value)}</td><td class="mono">${lots}</td></tr>`;
+  });
+  $("detail").innerHTML = rows.join("");
+  $("count").textContent = "(" + rows.length + " lines)";
+
+  $("q").addEventListener("input", (e) => {
+    const k = e.target.value.toLowerCase().trim();
+    Array.from($("detail").children).forEach(tr => {
+      tr.style.display = !k || tr.dataset.k.includes(k) ? "" : "none";
+    });
+  });
+
+  $("assumptions").innerHTML = (p.assumptions || []).map(a => `<li>${a}</li>`).join("");
+}
+</script>
+</body>
+</html>

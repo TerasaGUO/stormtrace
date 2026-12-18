@@ -18,6 +18,7 @@ an unparsable date is rejected with an `error` field rather than silently defaul
 | `GET /policy?asOf=&windows=0,21,35` | the same packing kernel under three shelf-life policies, with delta vs the loosest |
 | `GET /trace?asOf=&zones=&peakRh=&hours=` | **the main function**: event → hold → verdict → three layers → receipt body |
 | `GET /receipt?asOf=&zones=&peakRh=&hours=` | the same as `/trace`, wrapped with `checksum` and served as a download |
+| `GET /receipt/view?asOf=` | the same receipt, rendered as an HTML page a non-technical reader can follow |
 | `GET /counts` | row count per `SC_Data` table (proves the data is real, not a CSV shortcut) |
 | `GET /schema` | table → column list for `SC_Data` |
 | `GET /probe?q=` , `GET /dbg?fn=` | diagnostics (raw SQL / traceback). Delete these first in production. |
