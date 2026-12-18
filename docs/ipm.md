@@ -1,7 +1,7 @@
 # IPM module installation
 
 StormTrace ships both as a Docker stack and as an IPM package. `module.xml` at the repo root
-declares `stormtrace 1.0.0`; `zpm "load"` in the `SC` namespace produces the same
+declares `stormtrace 1.0.1`; `zpm "load"` in the `SC` namespace produces the same
 `StormTrace.*` classes the Docker bootstrap compiles, so the REST app behaves identically.
 
 ```
@@ -58,14 +58,14 @@ codes, `run_all.sh` strips them (`sed 's/\x1b\[[0-9;]*m//g'`) before matching `s
 
 ## Verification
 
-`run_all.sh` check 10 (`CHECK ipm module`) asserts that `zpm list` reports `stormtrace 1.0.0`
+`run_all.sh` check 10 (`CHECK ipm module`) asserts that `zpm list` reports `stormtrace 1.0.1`
 in `SC`. It is part of the eleven checks, so a cold start that loses IPM fails loudly instead
 of quietly dropping the bonus:
 
 ```
 $ bash run_all.sh
 ...
-CHECK ipm module             ok    zpm list -> stormtrace 1.0.0 (installed in SC)
+CHECK ipm module             ok    zpm list -> stormtrace 1.0.1 (installed in SC)
 PASS=11 FAIL=0
 ```
 
