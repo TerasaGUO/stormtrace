@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>StormTrace — after the humidity alert</title>
+<style>
+  :root{
+    --bg:#0f1216; --panel:#171c22; --line:#252d36; --text:#e8edf2; --dim:#93a1b0;
+    --hot:#ef6a5a; --warm:#e0a33a; --ok:#3fbf7f; --accent:#5aa9ef;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+  header{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:16px;align-items:baseline}
+  h1{font-size:17px;margin:0;letter-spacing:.2px}
+  h1 span{color:var(--dim);font-weight:400}
+  .spacer{flex:1}
+  button{background:#212a33;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:7px 12px;font-size:13px;cursor:pointer}
+  button:hover{border-color:#3a4653}
+  button.primary{background:#22405c;border-color:#31597f}
+  main{padding:18px 22px 42px;max-width:1280px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:12px 14px}
+  .kpi b{display:block;font-size:22px;letter-spacing:.3px}
+  .kpi i{font-style:normal;color:var(--dim);font-size:11.5px;text-transform:uppercase;letter-spacing:.7px}
+  .kpi.hot b{color:var(--hot)} .kpi.ok b{color:var(--ok)} .kpi.warm b{color:var(--warm)}
+  .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+  @media(max-width:900px){.cols{grid-template-columns:1fr}}
+  .col{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:12px 14px;min-height:130px}
+  .col h3{margin:0 0 4px;font-size:13px;letter-spacing:.4px}
+  .col p{margin:0;color:var(--dim);font-size:12px}
+  .col .big{font-size:26px;margin:8px 0 2px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--dim);font-weight:500;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px}
+  tr:last-child td{border-bottom:none}
+  .badge{display:inline-block;padding:2px 7px;border-radius:99px;font-size:11px;border:1px solid}
+  .b-ship{color:var(--ok);border-color:#2c6b4c;background:#12281d}
+  .b-swap{color:var(--accent);border-color:#2b5273;background:#101f2c}
+  .b-hold{color:var(--hot);border-color:#6d2f2a;background:#2a1310}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:14px;margin-bottom:16px}
+  .panel h2{font-size:13px;margin:0 0 10px;letter-spacing:.4px;text-transform:uppercase;color:var(--dim)}
+  .note{color:var(--dim);font-size:12px;margin-top:8px}
+  code{background:#0c0f13;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:12px}
+  .err{color:var(--hot)}
+</style>
+</head>
+<body>
+<header>
+  <h1>StormTrace <span>· the hour after the humidity alert</span></h1>
+  <div class="spacer"></div>
+  <label style="color:var(--dim);font-size:12px">as of
+    <select id="asof" style="background:#212a33;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 6px">
+      <option>2026-12-11</option>
+    </select>
+  </label>
+  <button id="run" class="primary">Run the storm</button>
+  <a id="receipt" href="receipt.json" download><button>Download receipt</button></a>
+</header>
+
+<main>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="cols">
+    <div class="col">
+      <h3>NOT SHIPPED · in stock</h3>
+      <p>swap the lot / hold / re-promise</p>
+      <div class="big" id="l-stock">—</div>
+      <p>orders still open in the warehouse</p>
+    </div>
+    <div class="col">
+      <h3>IN TRANSIT · shipped</h3>
+      <p>intercept or notify the store</p>
+      <div class="big" id="l-transit">—</div>
+      <p>loads on the road that may carry exposed lots</p>
+    </div>
+    <div class="col">
+      <h3>DELIVERED · closed</h3>
+      <p>tell the store, close the loop</p>
+      <div class="big" id="l-delivered">—</div>
+      <p>estimate only — labelled as simulated</p>
+    </div>
+  </div>
+  <div class="note" id="l-units"></div>
+
+  <div class="panel">
+    <h2>What the storm cost</h2>
+    <table>
+      <thead><tr><th></th><th>packable</th><th>blocked</th><th>value shippable</th></tr></thead>
+      <tbody id="storm"></tbody>
+    </table>
+    <div class="note" id="storm-note"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Verdicts for the baskets that were shippable this morning</h2>
+    <table>
+      <thead><tr><th>order</th><th>product</th><th>verdict</th><th>value</th><th>why</th></tr></thead>
+      <tbody id="verdicts"></tbody>
+    </table>
+  </div>
+
+  <div class="panel">
+    <h2>Same data, three shelf-life policies</h2>
+    <table>
+      <thead><tr><th>policy</th><th>packable</th><th>value</th><th>vs loosest</th></tr></thead>
+      <tbody id="policy"></tbody>
+    </table>
+    <div class="note">
+      The 21-day rule is a policy, not physics. Loosen it to "not expired" and 123 more baskets
+      ship — with short-dated goods in them. Tighten it to 35 days and 76 baskets stop shipping.
+      Same kernel, same data; only the window moves.
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>How fresh is the data behind these decisions</h2>
+    <table>
+      <thead><tr><th>store</th><th>rule</th><th>live</th><th>expired</th><th>next expiry</th></tr></thead>
+      <tbody id="freshness"></tbody>
+    </table>
+    <div class="note">
+      Sensor readings live 12 hours and decision drafts 24 (Ideas Portal DPI-I-393). Expired rows
+      are purged before anything reads them, so a stale 90% RH reading cannot keep lots on
+      quality hold for a storm that already passed.
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Where the shortage sits</h2>
+    <table>
+      <thead><tr><th>component</th><th>baskets blocked</th></tr></thead>
+      <tbody id="bottlenecks"></tbody>
+    </table>
+    <div class="note">Humidity hits candy, cookies and chocolate hardest — the same three components that block the most baskets.</div>
+  </div>
+
+  <div class="note">
+    The receipt is sha256-checksumed over its own payload with <code>sort_keys</code>, so a
+    reviewer can verify it without IRIS: <code>python3 tools/verify_receipt.py receipt.json</code>
+  </div>
+</main>
+
+<script>
+// Static demo: the four API calls the page makes are answered from data captured when this
+// file was generated. Nothing here talks to IRIS. Regenerate with tools/make_demo.py.
+const CAPTURED = {"/trace?asOf=2026-12-11": {"asOf": "2026-12-11", "ruleVersion": "2026.12-d0", "event": {"zones": ["ZONE-CANDY", "ZONE-COOKIES"], "peakRh": 90.0, "hours": 12, "zoneSource": "synthetic", "source": "synthetic"}, "baseline": {"packable": 419, "blocked": 497, "valuePackable": 25321.57}, "afterEvent": {"packable": 393, "blocked": 523, "valuePackable": 24045.99}, "eventDamage": {"basketsLost": 26, "valueLost": 2692.8}, "qualityHold": {"lots": 21, "units": 28561.0, "byCategory": {"CANDY": 4, "COOKIES": 17}, "lotsDetail": [{"lot": "b271d9a8-01cf-4d66-9bd3-0adbbcc15ae0", "part": "PART002", "category": "CANDY", "zone": "ZONE-CANDY", "units": 2239.0, "remainingDays": 4, "expiration": "2026-12-15"}, {"lot": "aa0ef143-55cf-4cc0-9ff9-34636c87420a", "part": "PART002", "category": "CANDY", "zone": "ZONE-CANDY", "units": 480.0, "remainingDays": 6, "expiration": "2026-12-17"}, {"lot": "6af9dd79-b896-4e12-8301-c935b6b131c2", "part": "PART002", "category": "CANDY", "zone": "ZONE-CANDY", "units": 1170.0, "remainingDays": 19, "expiration": "2026-12-30"}, {"lot": "1c9129bd-4003-4e36-a232-46e49e7400e1", "part": "PART002", "category": "CANDY", "zone": "ZONE-CANDY", "units": 1560.0, "remainingDays": 22, "expiration": "2027-01-02"}, {"lot": "d9abe5f0-6cc5-4c2d-afac-3991f6893ea7", "part": "PART003", "category": "COOKIES", "zone": "ZONE-COOKIES", "units": 1690.0, "remainingDays": 3, "expiration": "2026-12-14"}, {"lot": "b4c03ccd-0a2f-438b-a705-6af6affe96d9", "part": "PART003", "category": "COOKIES", "zone": "ZONE-COOKIES", "units": 3570.0, "remainingDays": 5, "expiration": "2026-12-16"}, {"lot": "6e74476b-571d-4c1e-80ab-bf16ab94242b", "part": "PART003", "category": "COOKIES", "zone": "ZONE-COOKIES", "units": 3910.0, "remainingDays": 8, "expiration": "2026-12-19"}, {"lot": "617fcb27-461d-4501-8e32-82b72ba26f21", "part": "PART003", "category": "COOKIES", "zone": "ZONE-COOKIES", "units": 6164.0, "remainingDays": 13, "expiration": "2026-12-24"}, {"lot": "d61bd1d9-3f64-48e8-8843-749a94ad4cf9", "part": "PART003", "category": "COOKIES", "zone": "ZONE-COOKIES", "units": 3560.0, "remainingDays": 16, "expiration": "2026-12-27"}, {"lot": "79a7fc07-8c2b-4077-966e-62aa595adb0b", "part": "PART004", "category": "COOKIES", "zone": "ZONE-COOKIES", "units": 30.0, "remainingDays": 4, "expiration": "2026-12-15"}, {"lot": "aaa39af4-e716-4e5a-a25f-afe48f412ea7", "part": "PART004", "category": "COOKIES", "zone": "ZONE-COOKIES", "units": 30.0, "remainingDays": 9, "expiration": "2026-12-20"}, {"lot": "efcbef4a-6fc6-46fc-babc-2ad17dda4c44", "part": "PART004", "category": "COOKIES", "zone": "ZONE-COOKIES", "units": 30.0, "remainingDays": 13, "expiration": "2026-12-24"}, {"lot": "d205327a-20e4-4eb7-a7a7-1fb601614e7a", "part": "PART004", "category": "COOKIES", "zone": "ZONE-COOKIES", "units": 70.0, "remainingDays": 21, "expiration": "2027-01-01"}, {"lot": "7c6c1fec-05e8-4c04-864c-c1be8d6d942e", "part": "PART004", "category": "COOKIES", "zone": "ZONE-COOKIES", "units": 93.0, "remainingDays": 24, "expiration": "2027-01-04"}, {"lot": "12f442c5-fa84-4a33-afa6-1f2d7e4aca76", "part": "PART005", "category": "COOKIES", "zone": "ZONE-COOKIES", "units": 170.0, "remainingDays": 9, "expiration": "2026-12-20"}, {"lot": "ac487060-81b5-4e2c-813f-4ff3fc3dac7c", "part": "PART005", "category": "COOKIES", "zone": "ZONE-COOKIES", "units": 110.0, "remainingDays": 13, "expiration": "2026-12-24"}, {"lot": "e69bcf01-c321-4b5d-89d9-87aad3b5dbab", "part": "PART005", "category": "COOKIES", "zone": "ZONE-COOKIES", "units": 300.0, "remainingDays": 14, "expiration": "2026-12-25"}, {"lot": "219f15f8-b9b4-454e-a415-a8ce41812326", "part": "PART005", "category": "COOKIES", "zone": "ZONE-COOKIES", "units": 536.0, "remainingDays": 19, "expiration": "2026-12-30"}, {"lot": "372c1c4a-8e8c-4073-8847-c591e4355023", "part": "PART006", "category": "COOKIES", "zone": "ZONE-COOKIES", "units": 780.0, "remainingDays": 8, "expiration": "2026-12-19"}, {"lot": "91befc82-0db9-4f84-9598-06d004377434", "part": "PART006", "category": "COOKIES", "zone": "ZONE-COOKIES", "units": 920.0, "remainingDays": 13, "expiration": "2026-12-24"}]}, "verdicts": {"SWAP_LOT": 123, "SHIP_AS_IS": 243, "HOLD_AND_NOTIFY": 53}, "bottlenecks": [["PART004", 259], ["PART001", 232], ["PART008", 32]], "layers": {"inStockOrders": 504, "inTransitShipments": 270, "deliveredShipments": 3934, "openOrderLines": 1351, "shippedLines": 6245, "unitNote": "inStockOrders counts orders with an unmet line; inTransit/delivered count shipments"}, "detail": [{"order": "96093b5d-189a-49c0-abde-4cfe4848135a", "line": "96093b5d-189a-49c0-abde-4cfe4848135a-10", "product": "PROD003", "value": 59.99, "verdict": "SWAP_LOT", "originalLots": ["0ffff886-2f11-440c-838c-7936e1f4c0b0", "992db0b1-e51d-49d3-8538-01541d1e12ad", "263260df-84be-437a-b740-1f8270d31c72", "1c9129bd-4003-4e36-a232-46e49e7400e1"], "replacementLots": ["0ffff886-2f11-440c-838c-7936e1f4c0b0", "992db0b1-e51d-49d3-8538-01541d1e12ad", "263260df-84be-437a-b740-1f8270d31c72", "a19888ce-e9a9-4f0a-8783-a5829e81bd03"], "blockedBy": null}, {"order": "9f4fabf2-f3af-4ad1-8398-7bf331c61419", "line": "9f4fabf2-f3af-4ad1-8398-7bf331c61419-20", "product": "PROD007", "value": 129.98, "verdict": "SHIP_AS_IS", "originalLots": ["111f92ef-a269-4ef6-8e60-475015b0d418", "0ffff886-2f11-440c-838c-7936e1f4c0b0", "fcfaf48c-bf46-4329-b07e-d81b3103e5c4", "8cd72e81-7c4b-453c-bb15-e2a4f21740c0"], "replacementLots": ["111f92ef-a269-4ef6-8e60-475015b0d418", "0ffff886-2f11-440c-838c-7936e1f4c0b0", "fcfaf48c-bf46-4329-b07e-d81b3103e5c4", "8cd72e81-7c4b-453c-bb15-e2a4f21740c0"], "blockedBy": null}, {"order": "1ac8fd09-b64b-4732-91fb-c536640bb474", "line": "1ac8fd09-b64b-4732-91fb-c536640bb474-30", "product": "PROD005", "value": 48.32, "verdict": "SHIP_AS_IS", "originalLots": ["6742eed0-28ce-41d8-9e13-4f691b079fe2", "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab", "8cd72e81-7c4b-453c-bb15-e2a4f21740c0", "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"], "replacementLots": ["6742eed0-28ce-41d8-9e13-4f691b079fe2", "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab", "8cd72e81-7c4b-453c-bb15-e2a4f21740c0", "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"], "blockedBy": null}, {"order": "4bd2ecff-fe01-4756-a5f1-f328c65c7ab8", "line": "4bd2ecff-fe01-4756-a5f1-f328c65c7ab8-20", "product": "PROD006", "value": 37.49, "verdict": "SHIP_AS_IS", "originalLots": ["6d9a80a5-f2c8-484d-b9bd-c040b7e480ee", "05889868-3f55-44bb-983c-ad194380f269", "263260df-84be-437a-b740-1f8270d31c72", "51ca52a8-a489-4d56-87fe-01083852c8cb"], "replacementLots": ["6d9a80a5-f2c8-484d-b9bd-c040b7e480ee", "05889868-3f55-44bb-983c-ad194380f269", "263260df-84be-437a-b740-1f8270d31c72", "51ca52a8-a489-4d56-87fe-01083852c8cb"], "blockedBy": null}, {"order": "872efea1-5c0a-4eb6-83ed-b3b377f88017", "line": "872efea1-5c0a-4eb6-83ed-b3b377f88017-20", "product": "PROD005", "value": 64.99, "verdict": "SHIP_AS_IS", "originalLots": ["6742eed0-28ce-41d8-9e13-4f691b079fe2", "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab", "8cd72e81-7c4b-453c-bb15-e2a4f21740c0", "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"], "replacementLots": ["6742eed0-28ce-41d8-9e13-4f691b079fe2", "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab", "8cd72e81-7c4b-453c-bb15-e2a4f21740c0", "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"], "blockedBy": null}, {"order": "dcca8440-69e0-412a-876e-8f6fa4acdc34", "line": "dcca8440-69e0-412a-876e-8f6fa4acdc34-20", "product": "PROD005", "value": 54.99, "verdict": "SHIP_AS_IS", "originalLots": ["6742eed0-28ce-41d8-9e13-4f691b079fe2", "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab", "8cd72e81-7c4b-453c-bb15-e2a4f21740c0", "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"], "replacementLots": ["6742eed0-28ce-41d8-9e13-4f691b079fe2", "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab", "8cd72e81-7c4b-453c-bb15-e2a4f21740c0", "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"], "blockedBy": null}, {"order": "9ad1f6cd-aa7f-429e-975b-d25ec1bc4408", "line": "9ad1f6cd-aa7f-429e-975b-d25ec1bc4408-10", "product": "PROD005", "value": 41.66, "verdict": "SHIP_AS_IS", "originalLots": ["6742eed0-28ce-41d8-9e13-4f691b079fe2", "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab", "8cd72e81-7c4b-453c-bb15-e2a4f21740c0", "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"], "replacementLots": ["6742eed0-28ce-41d8-9e13-4f691b079fe2", "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab", "8cd72e81-7c4b-453c-bb15-e2a4f21740c0", "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"], "blockedBy": null}, {"order": "b1a0589f-420d-4392-82d5-b8f90e1a63e5", "line": "b1a0589f-420d-4392-82d5-b8f90e1a63e5-10", "product": "PROD001", "value": 44.99, "verdict": "HOLD_AND_NOTIFY", "originalLots": ["111f92ef-a269-4ef6-8e60-475015b0d418", "2ab86b85-ed69-4148-91e5-8062711331f0", "4a296906-5ded-4741-a11e-22ee9936ac39", "51ca52a8-a489-4d56-87fe-01083852c8cb"], "replacementLots": [], "blockedBy": "PART004"}, {"order": "70f9eb4f-19d8-4b8b-9276-5d42c2a2f53f", "line": "70f9eb4f-19d8-4b8b-9276-5d42c2a2f53f-30", "product": "PROD003", "value": 54.99, "verdict": "SWAP_LOT", "originalLots": ["0ffff886-2f11-440c-838c-7936e1f4c0b0", "bf128dea-1cfb-48a7-8823-7ca1196bc432", "263260df-84be-437a-b740-1f8270d31c72", "1c9129bd-4003-4e36-a232-46e49e7400e1"], "replacementLots": ["0ffff886-2f11-440c-838c-7936e1f4c0b0", "bf128dea-1cfb-48a7-8823-7ca1196bc432", "263260df-84be-437a-b740-1f8270d31c72", "a19888ce-e9a9-4f0a-8783-a5829e81bd03"], "blockedBy": null}, {"order": "3cd80ba3-e890-4a72-bbd3-1a74f3f69736", "line": "3cd80ba3-e890-4a72-bbd3-1a74f3f69736-10", "product": "PROD006", "value": 39.99, "verdict": "SHIP_AS_IS", "originalLots": ["6d9a80a5-f2c8-484d-b9bd-c040b7e480ee", "05889868-3f55-44bb-983c-ad194380f269", "263260df-84be-437a-b740-1f8270d31c72", "51ca52a8-a489-4d56-87fe-01083852c8cb"], "replacementLots": ["6d9a80a5-f2c8-484d-b9bd-c040b7e480ee", "05889868-3f55-44bb-983c-ad194380f269", "263260df-84be-437a-b740-1f8270d31c72", "51ca52a8-a489-4d56-87fe-01083852c8cb"], "blockedBy": null}, {"order": "b9843cd5-fa43-4c56-882c-311d19798314", "line": "b9843cd5-fa43-4c56-882c-311d19798314-30", "product": "PROD006", "value": 59.99, "verdict": "SHIP_AS_IS", "originalLots": ["6d9a80a5-f2c8-484d-b9bd-c040b7e480ee", "05889868-3f55-44bb-983c-ad194380f269", "263260df-84be-437a-b740-1f8270d31c72", "51ca52a8-a489-4d56-87fe-01083852c8cb"], "replacementLots": ["6d9a80a5-f2c8-484d-b9bd-c040b7e480ee", "05889868-3f55-44bb-983c-ad194380f269", "263260df-84be-437a-b740-1f8270d31c72", "51ca52a8-a489-4d56-87fe-01083852c8cb"], "blockedBy": null}, {"order": "2333fbe2-edf1-48e7-87df-0906e779b0b2", "line": "2333fbe2-edf1-48e7-87df-0906e779b0b2-10", "product": "PROD003", "value": 134.97, "verdict": "SWAP_LOT", "originalLots": ["0ffff886-2f11-440c-838c-7936e1f4c0b0", "992db0b1-e51d-49d3-8538-01541d1e12ad", "263260df-84be-437a-b740-1f8270d31c72", "1c9129bd-4003-4e36-a232-46e49e7400e1"], "replacementLots": ["0ffff886-2f11-440c-838c-7936e1f4c0b0", "992db0b1-e51d-49d3-8538-01541d1e12ad", "263260df-84be-437a-b740-1f8270d31c72", "a19888ce-e9a9-4f0a-8783-a5829e81bd03"], "blockedBy": null}, {"order": "deb95eaa-7358-482d-acdb-2d674d78509a", "line": "deb95eaa-7358-482d-acdb-2d674d78509a-10", "product": "PROD008", "value": 54.99, "verdict": "SWAP_LOT", "originalLots": ["111f92ef-a269-4ef6-8e60-475015b0d418", "7c6c1fec-05e8-4c04-864c-c1be8d6d942e", "c89ee14d-4507-47fd-809b-7253c7714273", "263260df-84be-437a-b740-1f8270d31c72"], "replacementLots": ["111f92ef-a269-4ef6-8e60-475015b0d418", "258f96f8-0007-4008-9ec4-00623a2778ea", "c89ee14d-4507-47fd-809b-7253c7714273", "263260df-84be-437a-b740-1f8270d31c72"], "blockedBy": null}, {"order": "4a431035-2a40-4896-b4db-51237915f9fc", "line": "4a431035-2a40-4896-b4db-51237915f9fc-10", "product": "PROD007", "value": 58.32, "verdict": "SHIP_AS_IS", "originalLots": ["111f92ef-a269-4ef6-8e60-475015b0d418", "0ffff886-2f11-440c-838c-7936e1f4c0b0", "3a3ffe64-bb8d-4073-a27e-b5260a7df5ce", "94ea57b8-c0b9-432c-bfbf-e45e708efe9a"], "replacementLots": ["111f92ef-a269-4ef6-8e60-475015b0d418", "0ffff886-2f11-440c-838c-7936e1f4c0b0", "3a3ffe64-bb8d-4073-a27e-b5260a7df5ce", "94ea57b8-c0b9-432c-bfbf-e45e708efe9a"], "blockedBy": null}, {"order": "bd761a44-c58b-4fd0-9861-26de811d52f4", "line": "bd761a44-c58b-4fd0-9861-26de811d52f4-30", "product": "PROD006", "value": 119.97, "verdict": "SHIP_AS_IS", "originalLots": ["6d9a80a5-f2c8-484d-b9bd-c040b7e480ee", "05889868-3f55-44bb-983c-ad194380f269", "263260df-84be-437a-b740-1f8270d31c72", "51ca52a8-a489-4d56-87fe-01083852c8cb"], "replacementLots": ["6d9a80a5-f2c8-484d-b9bd-c040b7e480ee", "05889868-3f55-44bb-983c-ad194380f269", "263260df-84be-437a-b740-1f8270d31c72", "51ca52a8-a489-4d56-87fe-01083852c8cb"], "blockedBy": null}, {"order": "2ff10e81-da9c-47b4-b98d-f58759dc6d5d", "line": "2ff10e81-da9c-47b4-b98d-f58759dc6d5d-30", "product": "PROD007", "value": 68.32, "verdict": "SHIP_AS_IS", "originalLots": ["111f92ef-a269-4ef6-8e60-475015b0d418", "0ffff886-2f11-440c-838c-7936e1f4c0b0", "2eaa29e3-3bac-496d-8618-6c12fa142a63", "8cd72e81-7c4b-453c-bb15-e2a4f21740c0"], "replacementLots": ["111f92ef-a269-4ef6-8e60-475015b0d418", "0ffff886-2f11-440c-838c-7936e1f4c0b0", "2eaa29e3-3bac-496d-8618-6c12fa142a63", "8cd72e81-7c4b-453c-bb15-e2a4f21740c0"], "blockedBy": null}, {"order": "b5a28b8a-d24b-4a1c-8c05-1fd4f6963d7d", "line": "b5a28b8a-d24b-4a1c-8c05-1fd4f6963d7d-10", "product": "PROD005", "value": 54.99, "verdict": "SHIP_AS_IS", "originalLots": ["6742eed0-28ce-41d8-9e13-4f691b079fe2", "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab", "8cd72e81-7c4b-453c-bb15-e2a4f21740c0", "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"], "replacementLots": ["6742eed0-28ce-41d8-9e13-4f691b079fe2", "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab", "8cd72e81-7c4b-453c-bb15-e2a4f21740c0", "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"], "blockedBy": null}, {"order": "913e03d3-72ba-40fa-9f32-61643f88cb85", "line": "913e03d3-72ba-40fa-9f32-61643f88cb85-10", "product": "PROD001", "value": 39.99, "verdict": "SHIP_AS_IS", "originalLots": ["111f92ef-a269-4ef6-8e60-475015b0d418", "258f96f8-0007-4008-9ec4-00623a2778ea", "4a296906-5ded-4741-a11e-22ee9936ac39", "51ca52a8-a489-4d56-87fe-01083852c8cb"], "replacementLots": ["111f92ef-a269-4ef6-8e60-475015b0d418", "dc6f93ce-da61-45e7-badb-731c83143546", "4a296906-5ded-4741-a11e-22ee9936ac39", "51ca52a8-a489-4d56-87fe-01083852c8cb"], "blockedBy": null}, {"order": "acae8c74-591d-42b8-9944-dbdf97470e04", "line": "acae8c74-591d-42b8-9944-dbdf97470e04-20", "product": "PROD008", "value": 54.99, "verdict": "HOLD_AND_NOTIFY", "originalLots": ["111f92ef-a269-4ef6-8e60-475015b0d418", "2ab86b85-ed69-4148-91e5-8062711331f0", "88623fa1-d8ac-4f94-815c-a2b7a48d5b2b", "263260df-84be-437a-b740-1f8270d31c72"], "replacementLots": [], "blockedBy": "PART004"}, {"order": "6bcc96ca-df98-467d-a02d-dd6ed7d6ed2f", "line": "6bcc96ca-df98-467d-a02d-dd6ed7d6ed2f-20", "product": "PROD003", "value": 54.99, "verdict": "SWAP_LOT", "originalLots": ["0ffff886-2f11-440c-838c-7936e1f4c0b0", "df50ef52-95c6-4b01-bcd0-c7b986a7708b", "263260df-84be-437a-b740-1f8270d31c72", "1c9129bd-4003-4e36-a232-46e49e7400e1"], "replacementLots": ["0ffff886-2f11-440c-838c-7936e1f4c0b0", "df50ef52-95c6-4b01-bcd0-c7b986a7708b", "263260df-84be-437a-b740-1f8270d31c72", "a19888ce-e9a9-4f0a-8783-a5829e81bd03"], "blockedBy": null}, {"order": "d8ab9ebf-5e65-40fa-80bc-52dc48c0eb17", "line": "d8ab9ebf-5e65-40fa-80bc-52dc48c0eb17-10", "product": "PROD001", "value": 39.99, "verdict": "SWAP_LOT", "originalLots": ["111f92ef-a269-4ef6-8e60-475015b0d418", "7c6c1fec-05e8-4c04-864c-c1be8d6d942e", "4a296906-5ded-4741-a11e-22ee9936ac39", "51ca52a8-a489-4d56-87fe-01083852c8cb"], "replacementLots": ["111f92ef-a269-4ef6-8e60-475015b0d418", "258f96f8-0007-4008-9ec4-00623a2778ea", "4a296906-5ded-4741-a11e-22ee9936ac39", "51ca52a8-a489-4d56-87fe-01083852c8cb"], "blockedBy": null}, {"order": "33735183-9ff2-45e1-9060-dcd002153c5d", "line": "33735183-9ff2-45e1-9060-dcd002153c5d-10", "product": "PROD008", "value": 57.49, "verdict": "HOLD_AND_NOTIFY", "originalLots": ["111f92ef-a269-4ef6-8e60-475015b0d418", "2ab86b85-ed69-4148-91e5-8062711331f0", "bf128dea-1cfb-48a7-8823-7ca1196bc432", "263260df-84be-437a-b740-1f8270d31c72"], "replacementLots": [], "blockedBy": "PART004"}, {"order": "95043434-89e2-4c7c-8ab4-4c76c5d72501", "line": "95043434-89e2-4c7c-8ab4-4c76c5d72501-10", "product": "PROD008", "value": 54.99, "verdict": "HOLD_AND_NOTIFY", "originalLots": ["111f92ef-a269-4ef6-8e60-475015b0d418", "2ab86b85-ed69-4148-91e5-8062711331f0", "bf128dea-1cfb-48a7-8823-7ca1196bc432", "263260df-84be-437a-b740-1f8270d31c72"], "replacementLots": [], "blockedBy": "PART004"}, {"order": "e29009d9-9d9d-4671-817b-933b2c978e68", "line": "e29009d9-9d9d-4671-817b-933b2c978e68-20", "product": "PROD006", "value": 69.98, "verdict": "SHIP_AS_IS", "originalLots": ["6d9a80a5-f2c8-484d-b9bd-c040b7e480ee", "05889868-3f55-44bb-983c-ad194380f269", "263260df-84be-437a-b740-1f8270d31c72", "51ca52a8-a489-4d56-87fe-01083852c8cb"], "replacementLots": ["6d9a80a5-f2c8-484d-b9bd-c040b7e480ee", "05889868-3f55-44bb-983c-ad194380f269", "263260df-84be-437a-b740-1f8270d31c72", "51ca52a8-a489-4d56-87fe-01083852c8cb"], "blockedBy": null}, {"order": "e590e6e6-4d26-48fb-95ec-5f0a8d791333", "line": "e590e6e6-4d26-48fb-95ec-5f0a8d791333-20", "product": "PROD005", "value": 59.99, "verdict": "SHIP_AS_IS", "originalLots": ["6742eed0-28ce-41d8-9e13-4f691b079fe2", "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab", "8cd72e81-7c4b-453c-bb15-e2a4f21740c0", "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"], "replacementLots": ["6742eed0-28ce-41d8-9e13-4f691b079fe2", "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab", "8cd72e81-7c4b-453c-bb15-e2a4f21740c0", "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"], "blockedBy": null}, {"order": "ad89844d-b48b-4bf7-a7a8-0f76e31d8837", "line": "ad89844d-b48b-4bf7-a7a8-0f76e31d8837-10", "product": "PROD001", "value": 39.99, "verdict": "SWAP_LOT", "originalLots": ["111f92ef-a269-4ef6-8e60-475015b0d418", "7c6c1fec-05e8-4c04-864c-c1be8d6d942e", "4a296906-5ded-4741-a11e-22ee9936ac39", "51ca52a8-a489-4d56-87fe-01083852c8cb"], "replacementLots": ["111f92ef-a269-4ef6-8e60-475015b0d418", "258f96f8-0007-4008-9ec4-00623a2778ea", "4a296906-5ded-4741-a11e-22ee9936ac39", "51ca52a8-a489-4d56-87fe-01083852c8cb"], "blockedBy": null}, {"order": "988b6933-41ff-427c-babf-ca56344ab094", "line": "988b6933-41ff-427c-babf-ca56344ab094-10", "product": "PROD001", "value": 49.99, "verdict": "SHIP_AS_IS", "originalLots": ["111f92ef-a269-4ef6-8e60-475015b0d418", "258f96f8-0007-4008-9ec4-00623a2778ea", "4a296906-5ded-4741-a11e-22ee9936ac39", "51ca52a8-a489-4d56-87fe-01083852c8cb"], "replacementLots": ["111f92ef-a269-4ef6-8e60-475015b0d418", "2ab86b85-ed69-4148-91e5-8062711331f0", "4a296906-5ded-4741-a11e-22ee9936ac39", "51ca52a8-a489-4d56-87fe-01083852c8cb"], "blockedBy": null}, {"order": "f3928f09-1da1-480b-af78-4bd5700a1fc9", "line": "f3928f09-1da1-480b-af78-4bd5700a1fc9-10", "product": "PROD008", "value": 99.98, "verdict": "SWAP_LOT", "originalLots": ["111f92ef-a269-4ef6-8e60-475015b0d418", "7c6c1fec-05e8-4c04-864c-c1be8d6d942e", "c89ee14d-4507-47fd-809b-7253c7714273", "263260df-84be-437a-b740-1f8270d31c72"], "replacementLots": ["111f92ef-a269-4ef6-8e60-475015b0d418", "2ab86b85-ed69-4148-91e5-8062711331f0", "c89ee14d-4507-47fd-809b-7253c7714273", "263260df-84be-437a-b740-1f8270d31c72"], "blockedBy": null}, {"order": "43e61343-38eb-4295-8bc8-62b2f82bbb4a", "line": "43e61343-38eb-4295-8bc8-62b2f82bbb4a-20", "product": "PROD005", "value": 44.99, "verdict": "SHIP_AS_IS", "originalLots": ["6742eed0-28ce-41d8-9e13-4f691b079fe2", "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab", "8cd72e81-7c4b-453c-bb15-e2a4f21740c0", "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"], "replacementLots": ["6742eed0-28ce-41d8-9e13-4f691b079fe2", "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab", "8cd72e81-7c4b-453c-bb15-e2a4f21740c0", "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"], "blockedBy": null}, {"order": "ee05a91c-f442-4a86-847b-0d0cd7c277d9", "line": "ee05a91c-f442-4a86-847b-0d0cd7c277d9-20", "product": "PROD002", "value": 62.49, "verdict": "SWAP_LOT", "originalLots": ["3a3ffe64-bb8d-4073-a27e-b5260a7df5ce", "1c9129bd-4003-4e36-a232-46e49e7400e1", "51ca52a8-a489-4d56-87fe-01083852c8cb", "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"], "replacementLots": ["3a3ffe64-bb8d-4073-a27e-b5260a7df5ce", "a19888ce-e9a9-4f0a-8783-a5829e81bd03", "51ca52a8-a489-4d56-87fe-01083852c8cb", "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"], "blockedBy": null}, {"order": "60efc314-c879-4c18-a9bc-5d96cdea92c1", "line": "60efc314-c879-4c18-a9bc-5d96cdea92c1-30", "product": "PROD006", "value": 41.66, "verdict": "SHIP_AS_IS", "originalLots": ["6d9a80a5-f2c8-484d-b9bd-c040b7e480ee", "05889868-3f55-44bb-983c-ad194380f269", "263260df-84be-437a-b740-1f8270d31c72", "51ca52a8-a489-4d56-87fe-01083852c8cb"], "replacementLots": ["6d9a80a5-f2c8-484d-b9bd-c040b7e480ee", "05889868-3f55-44bb-983c-ad194380f269", "263260df-84be-437a-b740-1f8270d31c72", "51ca52a8-a489-4d56-87fe-01083852c8cb"], "blockedBy": null}, {"order": "8d50d4fc-d083-4b48-9708-e4fcea27761f", "line": "8d50d4fc-d083-4b48-9708-e4fcea27761f-20", "product": "PROD005", "value": 66.66, "verdict": "SHIP_AS_IS", "originalLots": ["6742eed0-28ce-41d8-9e13-4f691b079fe2", "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab", "8cd72e81-7c4b-453c-bb15-e2a4f21740c0", "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"], "replacementLots": ["6742eed0-28ce-41d8-9e13-4f691b079fe2", "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab", "8cd72e81-7c4b-453c-bb15-e2a4f21740c0", "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"], "blockedBy": null}, {"order": "9f10c0fd-1c93-4d32-a08f-7c16f7b844fa", "line": "9f10c0fd-1c93-4d32-a08f-7c16f7b844fa-20", "product": "PROD005", "value": 69.99, "verdict": "SHIP_AS_IS", "originalLots": ["6742eed0-28ce-41d8-9e13-4f691b079fe2", "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab", "8cd72e81-7c4b-453c-bb15-e2a4f21740c0", "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"], "replacementLots": ["6742eed0-28ce-41d8-9e13-4f691b079fe2", "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab", "8cd72e81-7c4b-453c-bb15-e2a4f21740c0", "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"], "blockedBy": null}, {"order": "003b2608-90a2-45ea-9d8b-4d700a3f2119", "line": "003b2608-90a2-45ea-9d8b-4d700a3f2119-20", "product": "PROD002", "value": 109.97, "verdict": "SWAP_LOT", "originalLots": ["fcfaf48c-bf46-4329-b07e-d81b3103e5c4", "1c9129bd-4003-4e36-a232-46e49e7400e1", "51ca52a8-a489-4d56-87fe-01083852c8cb", "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"], "replacementLots": ["fcfaf48c-bf46-4329-b07e-d81b3103e5c4", "a19888ce-e9a9-4f0a-8783-a5829e81bd03", "51ca52a8-a489-4d56-87fe-01083852c8cb", "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"], "blockedBy": null}, {"order": "22fdf518-4b08-479d-884b-5add9831c9b0", "line": "22fdf518-4b08-479d-884b-5add9831c9b0-10", "product": "PROD007", "value": 74.99, "verdict": "SHIP_AS_IS", "originalLots": ["111f92ef-a269-4ef6-8e60-475015b0d418", "0ffff886-2f11-440c-838c-7936e1f4c0b0", "3a3ffe64-bb8d-4073-a27e-b5260a7df5ce", "8cd72e81-7c4b-453c-bb15-e2a4f21740c0"], "replacementLots": ["111f92ef-a269-4ef6-8e60-475015b0d418", "0ffff886-2f11-440c-838c-7936e1f4c0b0", "3a3ffe64-bb8d-4073-a27e-b5260a7df5ce", "8cd72e81-7c4b-453c-bb15-e2a4f21740c0"], "blockedBy": null}, {"order": "3016a899-ae32-4590-ad3b-023e9b373ed0", "line": "3016a899-ae32-4590-ad3b-023e9b373ed0-30", "product": "PROD008", "value": 63.32, "verdict": "SWAP_LOT", "originalLots": ["111f92ef-a269-4ef6-8e60-475015b0d418", "7c6c1fec-05e8-4c04-864c-c1be8d6d942e", "df50ef52-95c6-4b01-bcd0-c7b986a7708b", "263260df-84be-437a-b740-1f8270d31c72"], "replacementLots": ["111f92ef-a269-4ef6-8e60-475015b0d418", "2ab86b85-ed69-4148-91e5-8062711331f0", "df50ef52-95c6-4b01-bcd0-c7b986a7708b", "263260df-84be-437a-b740-1f8270d31c72"], "blockedBy": null}, {"order": "437429d5-ba81-4cc7-979d-ec4759e2d089", "line": "437429d5-ba81-4cc7-979d-ec4759e2d089-30", "product": "PROD006", "value": 51.66, "verdict": "SHIP_AS_IS", "originalLots": ["6d9a80a5-f2c8-484d-b9bd-c040b7e480ee", "05889868-3f55-44bb-983c-ad194380f269", "263260df-84be-437a-b740-1f8270d31c72", "51ca52a8-a489-4d56-87fe-01083852c8cb"], "replacementLots": ["6d9a80a5-f2c8-484d-b9bd-c040b7e480ee", "05889868-3f55-44bb-983c-ad194380f269", "263260df-84be-437a-b740-1f8270d31c72", "51ca52a8-a489-4d56-87fe-01083852c8cb"], "blockedBy": null}, {"order": "964ebe63-ae3b-41ac-891f-0b734be0a886", "line": "964ebe63-ae3b-41ac-891f-0b734be0a886-20", "product": "PROD005", "value": 39.99, "verdict": "SHIP_AS_IS", "originalLots": ["6742eed0-28ce-41d8-9e13-4f691b079fe2", "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab", "8cd72e81-7c4b-453c-bb15-e2a4f21740c0", "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"], "replacementLots": ["6742eed0-28ce-41d8-9e13-4f691b079fe2", "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab", "8cd72e81-7c4b-453c-bb15-e2a4f21740c0", "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"], "blockedBy": null}, {"order": "908585fa-41b6-4adb-b26c-77c868bc6501", "line": "908585fa-41b6-4adb-b26c-77c868bc6501-30", "product": "PROD005", "value": 41.66, "verdict": "SHIP_AS_IS", "originalLots": ["6742eed0-28ce-41d8-9e13-4f691b079fe2", "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab", "8cd72e81-7c4b-453c-bb15-e2a4f21740c0", "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"], "replacementLots": ["6742eed0-28ce-41d8-9e13-4f691b079fe2", "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab", "8cd72e81-7c4b-453c-bb15-e2a4f21740c0", "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"], "blockedBy": null}, {"order": "f43b0052-bf32-4527-8fd3-e762343e0610", "line": "f43b0052-bf32-4527-8fd3-e762343e0610-20", "product": "PROD001", "value": 58.32, "verdict": "HOLD_AND_NOTIFY", "originalLots": ["111f92ef-a269-4ef6-8e60-475015b0d418", "2ab86b85-ed69-4148-91e5-8062711331f0", "4a296906-5ded-4741-a11e-22ee9936ac39", "51ca52a8-a489-4d56-87fe-01083852c8cb"], "replacementLots": [], "blockedBy": "PART004"}], "assumptions": ["outbound shipment lines carry no lot reference; forward allocation simulated by FEFO", "humidity sensitivity weights are operational assumptions, not physical constants", "zones are synthetic: the dataset has no warehouse zone master data"]}, "/dashboard?asOf=2026-12-11": {"asOf": "2026-12-11", "ruleVersion": "2026.12-d0", "kpi": {"expiringLots": 54, "expiredLots": 8, "openLines": 916, "packable": 419, "blocked": 497, "valueAtRisk": 26068.26, "lateOrders": 234, "supplierOtd": 0.5963, "supplierOtdByBasis": {"committed": 0.5963, "requested": 0.8284}}, "bottlenecks": [["PART001", 265], ["PART004", 170], ["PART008", 62]], "revenueByProduct": [["PROD007", 133494.14], ["PROD003", 109029.83], ["PROD008", 108064.16], ["PROD005", 103809.47], ["PROD001", 103428.04], ["PROD004", 96185.23], ["PROD002", 94459.02], ["PROD006", 88469.72]]}, "/policy?asOf=2026-12-11": {"asOf": "2026-12-11", "ruleVersion": "2026.12-d0", "openLines": 916, "policies": [{"minDays": 0, "packable": 542, "blocked": 374, "valuePackable": 31485.34, "deltaVsFirst": {"baskets": 0, "value": 0.0}}, {"minDays": 21, "packable": 419, "blocked": 497, "valuePackable": 25321.57, "deltaVsFirst": {"baskets": -123, "value": -6163.77}}, {"minDays": 35, "packable": 343, "blocked": 573, "valuePackable": 21514.83, "deltaVsFirst": {"baskets": -199, "value": -9970.51}}], "note": "same data, same kernel; only the shelf-life window changes. The first row is the loosest policy, every other row's delta is measured against it."}, "/transient/status": {"readings": {"rule": "12h", "ttlSeconds": 43200, "live": 3, "expired": 0, "nextExpiry": "2026-12-18 03:04:14"}, "drafts": {"rule": "24h", "ttlSeconds": 86400, "live": 1, "expired": 0, "nextExpiry": "2026-12-19 00:04:13"}}};
+const capturedAt = "2026-12-11";
+window.fetch = function (url) {
+  const u = new URL(url, location.href);
+  const key = u.pathname.replace(/^.*\/stormtrace/, "") + (u.search || "");
+  const body = CAPTURED[key];
+  if (body === undefined) return Promise.resolve(new Response("{}", {status: 404}));
+  return Promise.resolve(new Response(JSON.stringify(body), {
+    status: 200, headers: {"Content-Type": "application/json"},
+  }));
+};
+document.addEventListener("DOMContentLoaded", () => {
+  const note = document.createElement("div");
+  note.style.cssText = "padding:8px 22px;border-bottom:1px solid #252d36;color:#93a1b0;font-size:12px";
+  note.textContent = "Static snapshot — API responses captured " + capturedAt +
+    ". Run ./run_all.sh locally for the live stack.";
+  document.body.insertBefore(note, document.body.firstChild);
+});
+</script>
+<script>
+const $ = (id) => document.getElementById(id);
+const api = (path) => fetch("/stormtrace" + path).then(r => r.json());
+
+function kpi(label, value, cls) {
+  return `<div class="kpi ${cls||''}"><i>${label}</i><b>${value}</b></div>`;
+}
+
+async function runStorm() {
+  const asOf = $("asof").value;
+  $("run").disabled = true;
+  try {
+    const [t, d, p, fr] = await Promise.all([
+      api(`/trace?asOf=${asOf}`),
+      api(`/dashboard?asOf=${asOf}`),
+      api(`/policy?asOf=${asOf}`),
+      api(`/transient/status`),
+    ]);
+    if (t.error) throw new Error(t.error);
+
+    const dmg = t.eventDamage, base = t.baseline, after = t.afterEvent;
+    $("kpis").innerHTML = [
+      kpi("packable now", after.packable, "ok"),
+      kpi("baskets lost to the storm", dmg.basketsLost, "hot"),
+      kpi("value lost", "$" + dmg.valueLost.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}), "hot"),
+      kpi("lots on quality hold", t.qualityHold.lots, "warm"),
+      kpi("supplier OTD", (d.kpi.supplierOtd * 100).toFixed(1) + "%"),
+      kpi("late orders", d.kpi.lateOrders),
+    ].join("");
+
+    // Mixed units on purpose: in-stock is counted in orders, the other two in shipments
+    // (the dataset has no "loaded but not sent" state).
+    $("l-stock").textContent = t.layers.inStockOrders.toLocaleString();
+    $("l-transit").textContent = t.layers.inTransitShipments.toLocaleString();
+    $("l-delivered").textContent = t.layers.deliveredShipments.toLocaleString();
+    $("l-units").textContent = "orders / shipments / shipments — " +
+      t.layers.openOrderLines.toLocaleString() + " open lines, " +
+      t.layers.shippedLines.toLocaleString() + " shipped lines";
+
+    $("freshness").innerHTML = [["readings", fr.readings], ["drafts", fr.drafts]]
+      .map(([name, row]) => `<tr><td>${name}</td><td>${row.rule}</td><td>${row.live}</td>` +
+        `<td>${row.expired}</td><td>${row.nextExpiry || "—"}</td></tr>`).join("");
+
+    $("storm").innerHTML =
+      `<tr><td>before</td><td>${base.packable}</td><td>${base.blocked}</td><td>$${base.valuePackable.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</td></tr>` +
+      `<tr><td>after</td><td>${after.packable}</td><td>${after.blocked}</td><td>$${after.valuePackable.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</td></tr>`;
+    $("storm-note").textContent =
+      `event: ${t.event.zones.join(", ")} · peak ${t.event.peakRh}% RH · ${t.event.hours}h · ` +
+      `hold: ${t.qualityHold.units.toLocaleString()} units in ${t.qualityHold.lots} lots ` +
+      `(${Object.entries(t.qualityHold.byCategory).map(([k,v]) => k + " " + v).join(", ")})`;
+
+    const badge = { SHIP_AS_IS:"b-ship", SWAP_LOT:"b-swap", HOLD_AND_NOTIFY:"b-hold" };
+    const why = { SHIP_AS_IS:"first-choice lots untouched", SWAP_LOT:"first-choice lot on hold, repacked from a clean lot", HOLD_AND_NOTIFY:"no clean lot left" };
+    $("verdicts").innerHTML = t.detail.slice(0, 18).map(v =>
+      `<tr><td><code>${v.order.slice(0,8)}</code></td><td>${v.product}</td>` +
+      `<td><span class="badge ${badge[v.verdict]}">${v.verdict}</span></td>` +
+      `<td>$${v.value}</td><td style="color:var(--dim)">${why[v.verdict]}${v.blockedBy ? " · " + v.blockedBy : ""}</td></tr>`
+    ).join("");
+
+    $("bottlenecks").innerHTML = t.bottlenecks.map(([part, n]) =>
+      `<tr><td>${part}</td><td>${n}</td></tr>`).join("");
+
+    const money = (v) => "$" + v.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+    $("policy").innerHTML = p.policies.map((row, i) =>
+      `<tr><td>${row.minDays === 21 ? "<b>" + row.minDays + " days (this run)</b>" : row.minDays + " days"}</td>` +
+      `<td>${row.packable}</td><td>${money(row.valuePackable)}</td>` +
+      `<td>${i === 0 ? "—" : (row.deltaVsFirst.baskets > 0 ? "+" : "") + row.deltaVsFirst.baskets + " baskets / " +
+        (row.deltaVsFirst.value > 0 ? "+" : row.deltaVsFirst.value < 0 ? "-" : "") +
+        money(Math.abs(row.deltaVsFirst.value))}</td></tr>`).join("");
+  } catch (e) {
+    $("kpis").innerHTML = `<div class="err">failed: ${e.message}</div>`;
+  } finally {
+    $("run").disabled = false;
+  }
+}
+
+$("run").addEventListener("click", runStorm);
+runStorm();
+</script>
+</body>
+</html>

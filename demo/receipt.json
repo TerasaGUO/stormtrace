@@ -1,0 +1,1038 @@
+{
+  "assumptions": [
+    "outbound shipment lines carry no lot reference; forward allocation simulated by FEFO",
+    "humidity sensitivity weights are operational assumptions, not physical constants",
+    "zones are synthetic: the dataset has no warehouse zone master data"
+  ],
+  "checksum": "7b6e06fa127cf2ae7072a9c8095714a30ceabaa0d27a5c5575e669708dfb5ab9",
+  "generatedBy": "SCO/SC_Data",
+  "payload": {
+    "afterEvent": {
+      "blocked": 523,
+      "packable": 393,
+      "valuePackable": 24045.99
+    },
+    "asOf": "2026-12-11",
+    "assumptions": [
+      "outbound shipment lines carry no lot reference; forward allocation simulated by FEFO",
+      "humidity sensitivity weights are operational assumptions, not physical constants",
+      "zones are synthetic: the dataset has no warehouse zone master data"
+    ],
+    "baseline": {
+      "blocked": 497,
+      "packable": 419,
+      "valuePackable": 25321.57
+    },
+    "bottlenecks": [
+      [
+        "PART004",
+        259
+      ],
+      [
+        "PART001",
+        232
+      ],
+      [
+        "PART008",
+        32
+      ]
+    ],
+    "detail": [
+      {
+        "blockedBy": null,
+        "line": "071ff5a0-6ecb-4285-beaa-13667d974de6-20",
+        "order": "071ff5a0-6ecb-4285-beaa-13667d974de6",
+        "originalLots": [
+          "6742eed0-28ce-41d8-9e13-4f691b079fe2",
+          "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab",
+          "8cd72e81-7c4b-453c-bb15-e2a4f21740c0",
+          "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"
+        ],
+        "product": "PROD005",
+        "replacementLots": [
+          "6742eed0-28ce-41d8-9e13-4f691b079fe2",
+          "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab",
+          "8cd72e81-7c4b-453c-bb15-e2a4f21740c0",
+          "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"
+        ],
+        "value": 43.32,
+        "verdict": "SHIP_AS_IS"
+      },
+      {
+        "blockedBy": null,
+        "line": "050cb01c-931d-4c56-8ff8-12731fa6a62a-10",
+        "order": "050cb01c-931d-4c56-8ff8-12731fa6a62a",
+        "originalLots": [
+          "6d9a80a5-f2c8-484d-b9bd-c040b7e480ee",
+          "05889868-3f55-44bb-983c-ad194380f269",
+          "263260df-84be-437a-b740-1f8270d31c72",
+          "51ca52a8-a489-4d56-87fe-01083852c8cb"
+        ],
+        "product": "PROD006",
+        "replacementLots": [
+          "6d9a80a5-f2c8-484d-b9bd-c040b7e480ee",
+          "05889868-3f55-44bb-983c-ad194380f269",
+          "263260df-84be-437a-b740-1f8270d31c72",
+          "51ca52a8-a489-4d56-87fe-01083852c8cb"
+        ],
+        "value": 29.99,
+        "verdict": "SHIP_AS_IS"
+      },
+      {
+        "blockedBy": null,
+        "line": "c27ab16b-8c5a-447e-8f4e-b114d982f448-20",
+        "order": "c27ab16b-8c5a-447e-8f4e-b114d982f448",
+        "originalLots": [
+          "6742eed0-28ce-41d8-9e13-4f691b079fe2",
+          "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab",
+          "8cd72e81-7c4b-453c-bb15-e2a4f21740c0",
+          "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"
+        ],
+        "product": "PROD005",
+        "replacementLots": [
+          "6742eed0-28ce-41d8-9e13-4f691b079fe2",
+          "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab",
+          "8cd72e81-7c4b-453c-bb15-e2a4f21740c0",
+          "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"
+        ],
+        "value": 66.66,
+        "verdict": "SHIP_AS_IS"
+      },
+      {
+        "blockedBy": null,
+        "line": "2fc5d09c-2b92-4a24-b07f-3e44c59b53c6-10",
+        "order": "2fc5d09c-2b92-4a24-b07f-3e44c59b53c6",
+        "originalLots": [
+          "6742eed0-28ce-41d8-9e13-4f691b079fe2",
+          "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab",
+          "8cd72e81-7c4b-453c-bb15-e2a4f21740c0",
+          "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"
+        ],
+        "product": "PROD005",
+        "replacementLots": [
+          "6742eed0-28ce-41d8-9e13-4f691b079fe2",
+          "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab",
+          "8cd72e81-7c4b-453c-bb15-e2a4f21740c0",
+          "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"
+        ],
+        "value": 49.99,
+        "verdict": "SHIP_AS_IS"
+      },
+      {
+        "blockedBy": null,
+        "line": "3cd80ba3-e890-4a72-bbd3-1a74f3f69736-10",
+        "order": "3cd80ba3-e890-4a72-bbd3-1a74f3f69736",
+        "originalLots": [
+          "6d9a80a5-f2c8-484d-b9bd-c040b7e480ee",
+          "05889868-3f55-44bb-983c-ad194380f269",
+          "263260df-84be-437a-b740-1f8270d31c72",
+          "51ca52a8-a489-4d56-87fe-01083852c8cb"
+        ],
+        "product": "PROD006",
+        "replacementLots": [
+          "6d9a80a5-f2c8-484d-b9bd-c040b7e480ee",
+          "05889868-3f55-44bb-983c-ad194380f269",
+          "263260df-84be-437a-b740-1f8270d31c72",
+          "51ca52a8-a489-4d56-87fe-01083852c8cb"
+        ],
+        "value": 39.99,
+        "verdict": "SHIP_AS_IS"
+      },
+      {
+        "blockedBy": "PART004",
+        "line": "70f9eb4f-19d8-4b8b-9276-5d42c2a2f53f-10",
+        "order": "70f9eb4f-19d8-4b8b-9276-5d42c2a2f53f",
+        "originalLots": [
+          "111f92ef-a269-4ef6-8e60-475015b0d418",
+          "2ab86b85-ed69-4148-91e5-8062711331f0",
+          "bf128dea-1cfb-48a7-8823-7ca1196bc432",
+          "263260df-84be-437a-b740-1f8270d31c72"
+        ],
+        "product": "PROD008",
+        "replacementLots": [],
+        "value": 54.99,
+        "verdict": "HOLD_AND_NOTIFY"
+      },
+      {
+        "blockedBy": null,
+        "line": "8011cc65-2e34-42cc-a15c-fb9c184f0857-10",
+        "order": "8011cc65-2e34-42cc-a15c-fb9c184f0857",
+        "originalLots": [
+          "6d9a80a5-f2c8-484d-b9bd-c040b7e480ee",
+          "05889868-3f55-44bb-983c-ad194380f269",
+          "263260df-84be-437a-b740-1f8270d31c72",
+          "51ca52a8-a489-4d56-87fe-01083852c8cb"
+        ],
+        "product": "PROD006",
+        "replacementLots": [
+          "6d9a80a5-f2c8-484d-b9bd-c040b7e480ee",
+          "05889868-3f55-44bb-983c-ad194380f269",
+          "263260df-84be-437a-b740-1f8270d31c72",
+          "51ca52a8-a489-4d56-87fe-01083852c8cb"
+        ],
+        "value": 39.99,
+        "verdict": "SHIP_AS_IS"
+      },
+      {
+        "blockedBy": null,
+        "line": "06aec6f3-39f6-4a81-927d-e19166a2e984-20",
+        "order": "06aec6f3-39f6-4a81-927d-e19166a2e984",
+        "originalLots": [
+          "111f92ef-a269-4ef6-8e60-475015b0d418",
+          "258f96f8-0007-4008-9ec4-00623a2778ea",
+          "df50ef52-95c6-4b01-bcd0-c7b986a7708b",
+          "263260df-84be-437a-b740-1f8270d31c72"
+        ],
+        "product": "PROD008",
+        "replacementLots": [
+          "111f92ef-a269-4ef6-8e60-475015b0d418",
+          "dc6f93ce-da61-45e7-badb-731c83143546",
+          "df50ef52-95c6-4b01-bcd0-c7b986a7708b",
+          "263260df-84be-437a-b740-1f8270d31c72"
+        ],
+        "value": 57.49,
+        "verdict": "SHIP_AS_IS"
+      },
+      {
+        "blockedBy": null,
+        "line": "15de9d9c-1819-41fc-b581-713bf4e67bf8-10",
+        "order": "15de9d9c-1819-41fc-b581-713bf4e67bf8",
+        "originalLots": [
+          "0ffff886-2f11-440c-838c-7936e1f4c0b0",
+          "88623fa1-d8ac-4f94-815c-a2b7a48d5b2b",
+          "263260df-84be-437a-b740-1f8270d31c72",
+          "1c9129bd-4003-4e36-a232-46e49e7400e1"
+        ],
+        "product": "PROD003",
+        "replacementLots": [
+          "0ffff886-2f11-440c-838c-7936e1f4c0b0",
+          "bf128dea-1cfb-48a7-8823-7ca1196bc432",
+          "263260df-84be-437a-b740-1f8270d31c72",
+          "a19888ce-e9a9-4f0a-8783-a5829e81bd03"
+        ],
+        "value": 57.49,
+        "verdict": "SWAP_LOT"
+      },
+      {
+        "blockedBy": null,
+        "line": "589f0d82-4eb9-4845-8e05-523dd9052c8c-10",
+        "order": "589f0d82-4eb9-4845-8e05-523dd9052c8c",
+        "originalLots": [
+          "6d9a80a5-f2c8-484d-b9bd-c040b7e480ee",
+          "05889868-3f55-44bb-983c-ad194380f269",
+          "263260df-84be-437a-b740-1f8270d31c72",
+          "51ca52a8-a489-4d56-87fe-01083852c8cb"
+        ],
+        "product": "PROD006",
+        "replacementLots": [
+          "6d9a80a5-f2c8-484d-b9bd-c040b7e480ee",
+          "05889868-3f55-44bb-983c-ad194380f269",
+          "263260df-84be-437a-b740-1f8270d31c72",
+          "51ca52a8-a489-4d56-87fe-01083852c8cb"
+        ],
+        "value": 29.99,
+        "verdict": "SHIP_AS_IS"
+      },
+      {
+        "blockedBy": null,
+        "line": "a80e4df7-e136-4fb6-b45e-6b9cfb238e6f-20",
+        "order": "a80e4df7-e136-4fb6-b45e-6b9cfb238e6f",
+        "originalLots": [
+          "6742eed0-28ce-41d8-9e13-4f691b079fe2",
+          "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab",
+          "8cd72e81-7c4b-453c-bb15-e2a4f21740c0",
+          "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"
+        ],
+        "product": "PROD005",
+        "replacementLots": [
+          "6742eed0-28ce-41d8-9e13-4f691b079fe2",
+          "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab",
+          "8cd72e81-7c4b-453c-bb15-e2a4f21740c0",
+          "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"
+        ],
+        "value": 69.99,
+        "verdict": "SHIP_AS_IS"
+      },
+      {
+        "blockedBy": null,
+        "line": "952ac20e-b38a-42e7-b55b-53965b04a23e-10",
+        "order": "952ac20e-b38a-42e7-b55b-53965b04a23e",
+        "originalLots": [
+          "0ffff886-2f11-440c-838c-7936e1f4c0b0",
+          "bf128dea-1cfb-48a7-8823-7ca1196bc432",
+          "263260df-84be-437a-b740-1f8270d31c72",
+          "1c9129bd-4003-4e36-a232-46e49e7400e1"
+        ],
+        "product": "PROD003",
+        "replacementLots": [
+          "0ffff886-2f11-440c-838c-7936e1f4c0b0",
+          "df50ef52-95c6-4b01-bcd0-c7b986a7708b",
+          "263260df-84be-437a-b740-1f8270d31c72",
+          "a19888ce-e9a9-4f0a-8783-a5829e81bd03"
+        ],
+        "value": 59.99,
+        "verdict": "SWAP_LOT"
+      },
+      {
+        "blockedBy": null,
+        "line": "0be95b4c-13cd-4b8c-a9d7-b7ba8a8e8815-10",
+        "order": "0be95b4c-13cd-4b8c-a9d7-b7ba8a8e8815",
+        "originalLots": [
+          "6742eed0-28ce-41d8-9e13-4f691b079fe2",
+          "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab",
+          "8cd72e81-7c4b-453c-bb15-e2a4f21740c0",
+          "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"
+        ],
+        "product": "PROD005",
+        "replacementLots": [
+          "6742eed0-28ce-41d8-9e13-4f691b079fe2",
+          "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab",
+          "8cd72e81-7c4b-453c-bb15-e2a4f21740c0",
+          "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"
+        ],
+        "value": 49.99,
+        "verdict": "SHIP_AS_IS"
+      },
+      {
+        "blockedBy": null,
+        "line": "91ed0913-fbf2-45cb-b0d9-dbda8a1371a3-20",
+        "order": "91ed0913-fbf2-45cb-b0d9-dbda8a1371a3",
+        "originalLots": [
+          "0ffff886-2f11-440c-838c-7936e1f4c0b0",
+          "df50ef52-95c6-4b01-bcd0-c7b986a7708b",
+          "263260df-84be-437a-b740-1f8270d31c72",
+          "1c9129bd-4003-4e36-a232-46e49e7400e1"
+        ],
+        "product": "PROD003",
+        "replacementLots": [
+          "0ffff886-2f11-440c-838c-7936e1f4c0b0",
+          "df50ef52-95c6-4b01-bcd0-c7b986a7708b",
+          "263260df-84be-437a-b740-1f8270d31c72",
+          "a19888ce-e9a9-4f0a-8783-a5829e81bd03"
+        ],
+        "value": 51.66,
+        "verdict": "SWAP_LOT"
+      },
+      {
+        "blockedBy": null,
+        "line": "4a431035-2a40-4896-b4db-51237915f9fc-10",
+        "order": "4a431035-2a40-4896-b4db-51237915f9fc",
+        "originalLots": [
+          "111f92ef-a269-4ef6-8e60-475015b0d418",
+          "0ffff886-2f11-440c-838c-7936e1f4c0b0",
+          "3a3ffe64-bb8d-4073-a27e-b5260a7df5ce",
+          "94ea57b8-c0b9-432c-bfbf-e45e708efe9a"
+        ],
+        "product": "PROD007",
+        "replacementLots": [
+          "111f92ef-a269-4ef6-8e60-475015b0d418",
+          "0ffff886-2f11-440c-838c-7936e1f4c0b0",
+          "3a3ffe64-bb8d-4073-a27e-b5260a7df5ce",
+          "94ea57b8-c0b9-432c-bfbf-e45e708efe9a"
+        ],
+        "value": 58.32,
+        "verdict": "SHIP_AS_IS"
+      },
+      {
+        "blockedBy": null,
+        "line": "9f10c0fd-1c93-4d32-a08f-7c16f7b844fa-20",
+        "order": "9f10c0fd-1c93-4d32-a08f-7c16f7b844fa",
+        "originalLots": [
+          "6742eed0-28ce-41d8-9e13-4f691b079fe2",
+          "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab",
+          "8cd72e81-7c4b-453c-bb15-e2a4f21740c0",
+          "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"
+        ],
+        "product": "PROD005",
+        "replacementLots": [
+          "6742eed0-28ce-41d8-9e13-4f691b079fe2",
+          "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab",
+          "8cd72e81-7c4b-453c-bb15-e2a4f21740c0",
+          "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"
+        ],
+        "value": 69.99,
+        "verdict": "SHIP_AS_IS"
+      },
+      {
+        "blockedBy": null,
+        "line": "57690244-528c-4f66-a904-cecabb5c2af0-20",
+        "order": "57690244-528c-4f66-a904-cecabb5c2af0",
+        "originalLots": [
+          "6742eed0-28ce-41d8-9e13-4f691b079fe2",
+          "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab",
+          "8cd72e81-7c4b-453c-bb15-e2a4f21740c0",
+          "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"
+        ],
+        "product": "PROD005",
+        "replacementLots": [
+          "6742eed0-28ce-41d8-9e13-4f691b079fe2",
+          "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab",
+          "8cd72e81-7c4b-453c-bb15-e2a4f21740c0",
+          "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"
+        ],
+        "value": 52.49,
+        "verdict": "SHIP_AS_IS"
+      },
+      {
+        "blockedBy": null,
+        "line": "d2713230-03fa-4f9d-a65d-225f15eae2aa-10",
+        "order": "d2713230-03fa-4f9d-a65d-225f15eae2aa",
+        "originalLots": [
+          "111f92ef-a269-4ef6-8e60-475015b0d418",
+          "7c6c1fec-05e8-4c04-864c-c1be8d6d942e",
+          "c89ee14d-4507-47fd-809b-7253c7714273",
+          "263260df-84be-437a-b740-1f8270d31c72"
+        ],
+        "product": "PROD008",
+        "replacementLots": [
+          "111f92ef-a269-4ef6-8e60-475015b0d418",
+          "258f96f8-0007-4008-9ec4-00623a2778ea",
+          "c89ee14d-4507-47fd-809b-7253c7714273",
+          "263260df-84be-437a-b740-1f8270d31c72"
+        ],
+        "value": 63.32,
+        "verdict": "SWAP_LOT"
+      },
+      {
+        "blockedBy": null,
+        "line": "3f33fc5b-b8ea-40ab-a868-42bc5e026fba-20",
+        "order": "3f33fc5b-b8ea-40ab-a868-42bc5e026fba",
+        "originalLots": [
+          "6d9a80a5-f2c8-484d-b9bd-c040b7e480ee",
+          "05889868-3f55-44bb-983c-ad194380f269",
+          "263260df-84be-437a-b740-1f8270d31c72",
+          "51ca52a8-a489-4d56-87fe-01083852c8cb"
+        ],
+        "product": "PROD006",
+        "replacementLots": [
+          "6d9a80a5-f2c8-484d-b9bd-c040b7e480ee",
+          "05889868-3f55-44bb-983c-ad194380f269",
+          "263260df-84be-437a-b740-1f8270d31c72",
+          "51ca52a8-a489-4d56-87fe-01083852c8cb"
+        ],
+        "value": 39.99,
+        "verdict": "SHIP_AS_IS"
+      },
+      {
+        "blockedBy": null,
+        "line": "88649a9a-4572-40f5-9875-485a111a165f-10",
+        "order": "88649a9a-4572-40f5-9875-485a111a165f",
+        "originalLots": [
+          "6d9a80a5-f2c8-484d-b9bd-c040b7e480ee",
+          "05889868-3f55-44bb-983c-ad194380f269",
+          "263260df-84be-437a-b740-1f8270d31c72",
+          "51ca52a8-a489-4d56-87fe-01083852c8cb"
+        ],
+        "product": "PROD006",
+        "replacementLots": [
+          "6d9a80a5-f2c8-484d-b9bd-c040b7e480ee",
+          "05889868-3f55-44bb-983c-ad194380f269",
+          "263260df-84be-437a-b740-1f8270d31c72",
+          "51ca52a8-a489-4d56-87fe-01083852c8cb"
+        ],
+        "value": 29.99,
+        "verdict": "SHIP_AS_IS"
+      },
+      {
+        "blockedBy": "PART004",
+        "line": "8b00bb2b-b65f-4c81-adcf-8410bd254b98-20",
+        "order": "8b00bb2b-b65f-4c81-adcf-8410bd254b98",
+        "originalLots": [
+          "111f92ef-a269-4ef6-8e60-475015b0d418",
+          "2ab86b85-ed69-4148-91e5-8062711331f0",
+          "4a296906-5ded-4741-a11e-22ee9936ac39",
+          "51ca52a8-a489-4d56-87fe-01083852c8cb"
+        ],
+        "product": "PROD001",
+        "replacementLots": [],
+        "value": 64.99,
+        "verdict": "HOLD_AND_NOTIFY"
+      },
+      {
+        "blockedBy": null,
+        "line": "e2b64dce-5eee-4c75-81a2-78ba94464bab-10",
+        "order": "e2b64dce-5eee-4c75-81a2-78ba94464bab",
+        "originalLots": [
+          "0ffff886-2f11-440c-838c-7936e1f4c0b0",
+          "df50ef52-95c6-4b01-bcd0-c7b986a7708b",
+          "263260df-84be-437a-b740-1f8270d31c72",
+          "1c9129bd-4003-4e36-a232-46e49e7400e1"
+        ],
+        "product": "PROD003",
+        "replacementLots": [
+          "0ffff886-2f11-440c-838c-7936e1f4c0b0",
+          "df50ef52-95c6-4b01-bcd0-c7b986a7708b",
+          "263260df-84be-437a-b740-1f8270d31c72",
+          "a19888ce-e9a9-4f0a-8783-a5829e81bd03"
+        ],
+        "value": 59.99,
+        "verdict": "SWAP_LOT"
+      },
+      {
+        "blockedBy": null,
+        "line": "7901cf59-aec2-44a1-81b5-d07ac7294118-10",
+        "order": "7901cf59-aec2-44a1-81b5-d07ac7294118",
+        "originalLots": [
+          "6d9a80a5-f2c8-484d-b9bd-c040b7e480ee",
+          "05889868-3f55-44bb-983c-ad194380f269",
+          "263260df-84be-437a-b740-1f8270d31c72",
+          "51ca52a8-a489-4d56-87fe-01083852c8cb"
+        ],
+        "product": "PROD006",
+        "replacementLots": [
+          "6d9a80a5-f2c8-484d-b9bd-c040b7e480ee",
+          "05889868-3f55-44bb-983c-ad194380f269",
+          "263260df-84be-437a-b740-1f8270d31c72",
+          "51ca52a8-a489-4d56-87fe-01083852c8cb"
+        ],
+        "value": 29.99,
+        "verdict": "SHIP_AS_IS"
+      },
+      {
+        "blockedBy": null,
+        "line": "d916095b-06b3-4623-9d0a-66598b57a855-20",
+        "order": "d916095b-06b3-4623-9d0a-66598b57a855",
+        "originalLots": [
+          "0ffff886-2f11-440c-838c-7936e1f4c0b0",
+          "c89ee14d-4507-47fd-809b-7253c7714273",
+          "263260df-84be-437a-b740-1f8270d31c72",
+          "1c9129bd-4003-4e36-a232-46e49e7400e1"
+        ],
+        "product": "PROD003",
+        "replacementLots": [
+          "0ffff886-2f11-440c-838c-7936e1f4c0b0",
+          "c89ee14d-4507-47fd-809b-7253c7714273",
+          "263260df-84be-437a-b740-1f8270d31c72",
+          "a19888ce-e9a9-4f0a-8783-a5829e81bd03"
+        ],
+        "value": 52.49,
+        "verdict": "SWAP_LOT"
+      },
+      {
+        "blockedBy": null,
+        "line": "731641b1-c1dd-40e1-a794-ea987fca5e82-10",
+        "order": "731641b1-c1dd-40e1-a794-ea987fca5e82",
+        "originalLots": [
+          "6742eed0-28ce-41d8-9e13-4f691b079fe2",
+          "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab",
+          "8cd72e81-7c4b-453c-bb15-e2a4f21740c0",
+          "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"
+        ],
+        "product": "PROD005",
+        "replacementLots": [
+          "6742eed0-28ce-41d8-9e13-4f691b079fe2",
+          "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab",
+          "8cd72e81-7c4b-453c-bb15-e2a4f21740c0",
+          "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"
+        ],
+        "value": 48.32,
+        "verdict": "SHIP_AS_IS"
+      },
+      {
+        "blockedBy": null,
+        "line": "2ff10e81-da9c-47b4-b98d-f58759dc6d5d-10",
+        "order": "2ff10e81-da9c-47b4-b98d-f58759dc6d5d",
+        "originalLots": [
+          "111f92ef-a269-4ef6-8e60-475015b0d418",
+          "7c6c1fec-05e8-4c04-864c-c1be8d6d942e",
+          "c89ee14d-4507-47fd-809b-7253c7714273",
+          "263260df-84be-437a-b740-1f8270d31c72"
+        ],
+        "product": "PROD008",
+        "replacementLots": [
+          "111f92ef-a269-4ef6-8e60-475015b0d418",
+          "258f96f8-0007-4008-9ec4-00623a2778ea",
+          "c89ee14d-4507-47fd-809b-7253c7714273",
+          "263260df-84be-437a-b740-1f8270d31c72"
+        ],
+        "value": 68.32,
+        "verdict": "SWAP_LOT"
+      },
+      {
+        "blockedBy": "PART004",
+        "line": "2d98041d-b803-43e1-8d59-f73a29ee86b4-10",
+        "order": "2d98041d-b803-43e1-8d59-f73a29ee86b4",
+        "originalLots": [
+          "111f92ef-a269-4ef6-8e60-475015b0d418",
+          "2ab86b85-ed69-4148-91e5-8062711331f0",
+          "df50ef52-95c6-4b01-bcd0-c7b986a7708b",
+          "263260df-84be-437a-b740-1f8270d31c72"
+        ],
+        "product": "PROD008",
+        "replacementLots": [],
+        "value": 44.99,
+        "verdict": "HOLD_AND_NOTIFY"
+      },
+      {
+        "blockedBy": null,
+        "line": "b9843cd5-fa43-4c56-882c-311d19798314-10",
+        "order": "b9843cd5-fa43-4c56-882c-311d19798314",
+        "originalLots": [
+          "0ffff886-2f11-440c-838c-7936e1f4c0b0",
+          "88623fa1-d8ac-4f94-815c-a2b7a48d5b2b",
+          "263260df-84be-437a-b740-1f8270d31c72",
+          "1c9129bd-4003-4e36-a232-46e49e7400e1"
+        ],
+        "product": "PROD003",
+        "replacementLots": [
+          "0ffff886-2f11-440c-838c-7936e1f4c0b0",
+          "bf128dea-1cfb-48a7-8823-7ca1196bc432",
+          "263260df-84be-437a-b740-1f8270d31c72",
+          "a19888ce-e9a9-4f0a-8783-a5829e81bd03"
+        ],
+        "value": 59.99,
+        "verdict": "SWAP_LOT"
+      },
+      {
+        "blockedBy": null,
+        "line": "110d9e03-373b-41fe-aaf7-2678668f802a-10",
+        "order": "110d9e03-373b-41fe-aaf7-2678668f802a",
+        "originalLots": [
+          "6d9a80a5-f2c8-484d-b9bd-c040b7e480ee",
+          "05889868-3f55-44bb-983c-ad194380f269",
+          "263260df-84be-437a-b740-1f8270d31c72",
+          "51ca52a8-a489-4d56-87fe-01083852c8cb"
+        ],
+        "product": "PROD006",
+        "replacementLots": [
+          "6d9a80a5-f2c8-484d-b9bd-c040b7e480ee",
+          "05889868-3f55-44bb-983c-ad194380f269",
+          "263260df-84be-437a-b740-1f8270d31c72",
+          "51ca52a8-a489-4d56-87fe-01083852c8cb"
+        ],
+        "value": 38.32,
+        "verdict": "SHIP_AS_IS"
+      },
+      {
+        "blockedBy": null,
+        "line": "1a3eef3e-d4f2-4b3f-95d4-38f3c629691a-10",
+        "order": "1a3eef3e-d4f2-4b3f-95d4-38f3c629691a",
+        "originalLots": [
+          "6d9a80a5-f2c8-484d-b9bd-c040b7e480ee",
+          "05889868-3f55-44bb-983c-ad194380f269",
+          "263260df-84be-437a-b740-1f8270d31c72",
+          "51ca52a8-a489-4d56-87fe-01083852c8cb"
+        ],
+        "product": "PROD006",
+        "replacementLots": [
+          "6d9a80a5-f2c8-484d-b9bd-c040b7e480ee",
+          "05889868-3f55-44bb-983c-ad194380f269",
+          "263260df-84be-437a-b740-1f8270d31c72",
+          "51ca52a8-a489-4d56-87fe-01083852c8cb"
+        ],
+        "value": 29.99,
+        "verdict": "SHIP_AS_IS"
+      },
+      {
+        "blockedBy": null,
+        "line": "754679f3-27fc-48f2-9067-367741967a60-20",
+        "order": "754679f3-27fc-48f2-9067-367741967a60",
+        "originalLots": [
+          "111f92ef-a269-4ef6-8e60-475015b0d418",
+          "7c6c1fec-05e8-4c04-864c-c1be8d6d942e",
+          "4a296906-5ded-4741-a11e-22ee9936ac39",
+          "51ca52a8-a489-4d56-87fe-01083852c8cb"
+        ],
+        "product": "PROD001",
+        "replacementLots": [
+          "111f92ef-a269-4ef6-8e60-475015b0d418",
+          "2ab86b85-ed69-4148-91e5-8062711331f0",
+          "4a296906-5ded-4741-a11e-22ee9936ac39",
+          "51ca52a8-a489-4d56-87fe-01083852c8cb"
+        ],
+        "value": 144.97,
+        "verdict": "SWAP_LOT"
+      },
+      {
+        "blockedBy": null,
+        "line": "397ccabf-be80-4533-a144-58d25699899c-30",
+        "order": "397ccabf-be80-4533-a144-58d25699899c",
+        "originalLots": [
+          "6d9a80a5-f2c8-484d-b9bd-c040b7e480ee",
+          "05889868-3f55-44bb-983c-ad194380f269",
+          "263260df-84be-437a-b740-1f8270d31c72",
+          "51ca52a8-a489-4d56-87fe-01083852c8cb"
+        ],
+        "product": "PROD006",
+        "replacementLots": [
+          "6d9a80a5-f2c8-484d-b9bd-c040b7e480ee",
+          "05889868-3f55-44bb-983c-ad194380f269",
+          "263260df-84be-437a-b740-1f8270d31c72",
+          "51ca52a8-a489-4d56-87fe-01083852c8cb"
+        ],
+        "value": 58.32,
+        "verdict": "SHIP_AS_IS"
+      },
+      {
+        "blockedBy": "PART004",
+        "line": "57d6d227-1734-4af6-9353-1dff4cad071e-20",
+        "order": "57d6d227-1734-4af6-9353-1dff4cad071e",
+        "originalLots": [
+          "111f92ef-a269-4ef6-8e60-475015b0d418",
+          "2ab86b85-ed69-4148-91e5-8062711331f0",
+          "4a296906-5ded-4741-a11e-22ee9936ac39",
+          "51ca52a8-a489-4d56-87fe-01083852c8cb"
+        ],
+        "product": "PROD001",
+        "replacementLots": [],
+        "value": 58.32,
+        "verdict": "HOLD_AND_NOTIFY"
+      },
+      {
+        "blockedBy": null,
+        "line": "2e5d7b63-c3f3-4c93-9fbe-af9c9b101e10-10",
+        "order": "2e5d7b63-c3f3-4c93-9fbe-af9c9b101e10",
+        "originalLots": [
+          "6742eed0-28ce-41d8-9e13-4f691b079fe2",
+          "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab",
+          "8cd72e81-7c4b-453c-bb15-e2a4f21740c0",
+          "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"
+        ],
+        "product": "PROD005",
+        "replacementLots": [
+          "6742eed0-28ce-41d8-9e13-4f691b079fe2",
+          "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab",
+          "8cd72e81-7c4b-453c-bb15-e2a4f21740c0",
+          "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"
+        ],
+        "value": 139.98,
+        "verdict": "SHIP_AS_IS"
+      },
+      {
+        "blockedBy": null,
+        "line": "0c6bed45-8d5f-4f9c-96b7-d6db35225ca3-20",
+        "order": "0c6bed45-8d5f-4f9c-96b7-d6db35225ca3",
+        "originalLots": [
+          "0ffff886-2f11-440c-838c-7936e1f4c0b0",
+          "df50ef52-95c6-4b01-bcd0-c7b986a7708b",
+          "263260df-84be-437a-b740-1f8270d31c72",
+          "1c9129bd-4003-4e36-a232-46e49e7400e1"
+        ],
+        "product": "PROD003",
+        "replacementLots": [
+          "0ffff886-2f11-440c-838c-7936e1f4c0b0",
+          "df50ef52-95c6-4b01-bcd0-c7b986a7708b",
+          "263260df-84be-437a-b740-1f8270d31c72",
+          "a19888ce-e9a9-4f0a-8783-a5829e81bd03"
+        ],
+        "value": 44.99,
+        "verdict": "SWAP_LOT"
+      },
+      {
+        "blockedBy": null,
+        "line": "7061253e-32ac-4e73-9f09-2ab8c7f8028d-20",
+        "order": "7061253e-32ac-4e73-9f09-2ab8c7f8028d",
+        "originalLots": [
+          "111f92ef-a269-4ef6-8e60-475015b0d418",
+          "258f96f8-0007-4008-9ec4-00623a2778ea",
+          "df50ef52-95c6-4b01-bcd0-c7b986a7708b",
+          "263260df-84be-437a-b740-1f8270d31c72"
+        ],
+        "product": "PROD008",
+        "replacementLots": [
+          "111f92ef-a269-4ef6-8e60-475015b0d418",
+          "2ab86b85-ed69-4148-91e5-8062711331f0",
+          "df50ef52-95c6-4b01-bcd0-c7b986a7708b",
+          "263260df-84be-437a-b740-1f8270d31c72"
+        ],
+        "value": 44.99,
+        "verdict": "SHIP_AS_IS"
+      },
+      {
+        "blockedBy": null,
+        "line": "972f0062-6a39-4d66-bddc-09a06adb6b71-20",
+        "order": "972f0062-6a39-4d66-bddc-09a06adb6b71",
+        "originalLots": [
+          "0ffff886-2f11-440c-838c-7936e1f4c0b0",
+          "c89ee14d-4507-47fd-809b-7253c7714273",
+          "263260df-84be-437a-b740-1f8270d31c72",
+          "1c9129bd-4003-4e36-a232-46e49e7400e1"
+        ],
+        "product": "PROD003",
+        "replacementLots": [
+          "0ffff886-2f11-440c-838c-7936e1f4c0b0",
+          "c89ee14d-4507-47fd-809b-7253c7714273",
+          "263260df-84be-437a-b740-1f8270d31c72",
+          "a19888ce-e9a9-4f0a-8783-a5829e81bd03"
+        ],
+        "value": 184.97,
+        "verdict": "SWAP_LOT"
+      },
+      {
+        "blockedBy": null,
+        "line": "b1ccd3b8-3ec5-4bd8-86df-443564b3269c-10",
+        "order": "b1ccd3b8-3ec5-4bd8-86df-443564b3269c",
+        "originalLots": [
+          "6d9a80a5-f2c8-484d-b9bd-c040b7e480ee",
+          "05889868-3f55-44bb-983c-ad194380f269",
+          "263260df-84be-437a-b740-1f8270d31c72",
+          "51ca52a8-a489-4d56-87fe-01083852c8cb"
+        ],
+        "product": "PROD006",
+        "replacementLots": [
+          "6d9a80a5-f2c8-484d-b9bd-c040b7e480ee",
+          "05889868-3f55-44bb-983c-ad194380f269",
+          "263260df-84be-437a-b740-1f8270d31c72",
+          "51ca52a8-a489-4d56-87fe-01083852c8cb"
+        ],
+        "value": 29.99,
+        "verdict": "SHIP_AS_IS"
+      },
+      {
+        "blockedBy": null,
+        "line": "b1a0589f-420d-4392-82d5-b8f90e1a63e5-30",
+        "order": "b1a0589f-420d-4392-82d5-b8f90e1a63e5",
+        "originalLots": [
+          "6742eed0-28ce-41d8-9e13-4f691b079fe2",
+          "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab",
+          "8cd72e81-7c4b-453c-bb15-e2a4f21740c0",
+          "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"
+        ],
+        "product": "PROD005",
+        "replacementLots": [
+          "6742eed0-28ce-41d8-9e13-4f691b079fe2",
+          "d7fe2bac-d18e-4feb-a9cf-f26c2849e6ab",
+          "8cd72e81-7c4b-453c-bb15-e2a4f21740c0",
+          "19c886cf-d4f4-49d1-9bdd-8bd3ce62d085"
+        ],
+        "value": 44.99,
+        "verdict": "SHIP_AS_IS"
+      },
+      {
+        "blockedBy": "PART004",
+        "line": "871f6c07-2077-4dbd-b3e1-f13a18df692b-20",
+        "order": "871f6c07-2077-4dbd-b3e1-f13a18df692b",
+        "originalLots": [
+          "111f92ef-a269-4ef6-8e60-475015b0d418",
+          "dc6f93ce-da61-45e7-badb-731c83143546",
+          "4a296906-5ded-4741-a11e-22ee9936ac39",
+          "51ca52a8-a489-4d56-87fe-01083852c8cb"
+        ],
+        "product": "PROD001",
+        "replacementLots": [],
+        "value": 48.32,
+        "verdict": "HOLD_AND_NOTIFY"
+      }
+    ],
+    "event": {
+      "hours": 12,
+      "peakRh": 90.0,
+      "source": "synthetic",
+      "zoneSource": "synthetic",
+      "zones": [
+        "ZONE-CANDY",
+        "ZONE-COOKIES"
+      ]
+    },
+    "eventDamage": {
+      "basketsLost": 26,
+      "valueLost": 2692.8
+    },
+    "layers": {
+      "deliveredShipments": 3934,
+      "inStockOrders": 504,
+      "inTransitShipments": 270,
+      "openOrderLines": 1351,
+      "shippedLines": 6245,
+      "unitNote": "inStockOrders counts orders with an unmet line; inTransit/delivered count shipments"
+    },
+    "qualityHold": {
+      "byCategory": {
+        "CANDY": 4,
+        "COOKIES": 17
+      },
+      "lots": 21,
+      "lotsDetail": [
+        {
+          "category": "CANDY",
+          "expiration": "2026-12-15",
+          "lot": "b271d9a8-01cf-4d66-9bd3-0adbbcc15ae0",
+          "part": "PART002",
+          "remainingDays": 4,
+          "units": 2239.0,
+          "zone": "ZONE-CANDY"
+        },
+        {
+          "category": "CANDY",
+          "expiration": "2026-12-17",
+          "lot": "aa0ef143-55cf-4cc0-9ff9-34636c87420a",
+          "part": "PART002",
+          "remainingDays": 6,
+          "units": 480.0,
+          "zone": "ZONE-CANDY"
+        },
+        {
+          "category": "CANDY",
+          "expiration": "2026-12-30",
+          "lot": "6af9dd79-b896-4e12-8301-c935b6b131c2",
+          "part": "PART002",
+          "remainingDays": 19,
+          "units": 1170.0,
+          "zone": "ZONE-CANDY"
+        },
+        {
+          "category": "CANDY",
+          "expiration": "2027-01-02",
+          "lot": "1c9129bd-4003-4e36-a232-46e49e7400e1",
+          "part": "PART002",
+          "remainingDays": 22,
+          "units": 1560.0,
+          "zone": "ZONE-CANDY"
+        },
+        {
+          "category": "COOKIES",
+          "expiration": "2026-12-14",
+          "lot": "d9abe5f0-6cc5-4c2d-afac-3991f6893ea7",
+          "part": "PART003",
+          "remainingDays": 3,
+          "units": 1690.0,
+          "zone": "ZONE-COOKIES"
+        },
+        {
+          "category": "COOKIES",
+          "expiration": "2026-12-16",
+          "lot": "b4c03ccd-0a2f-438b-a705-6af6affe96d9",
+          "part": "PART003",
+          "remainingDays": 5,
+          "units": 3570.0,
+          "zone": "ZONE-COOKIES"
+        },
+        {
+          "category": "COOKIES",
+          "expiration": "2026-12-19",
+          "lot": "6e74476b-571d-4c1e-80ab-bf16ab94242b",
+          "part": "PART003",
+          "remainingDays": 8,
+          "units": 3910.0,
+          "zone": "ZONE-COOKIES"
+        },
+        {
+          "category": "COOKIES",
+          "expiration": "2026-12-24",
+          "lot": "617fcb27-461d-4501-8e32-82b72ba26f21",
+          "part": "PART003",
+          "remainingDays": 13,
+          "units": 6164.0,
+          "zone": "ZONE-COOKIES"
+        },
+        {
+          "category": "COOKIES",
+          "expiration": "2026-12-27",
+          "lot": "d61bd1d9-3f64-48e8-8843-749a94ad4cf9",
+          "part": "PART003",
+          "remainingDays": 16,
+          "units": 3560.0,
+          "zone": "ZONE-COOKIES"
+        },
+        {
+          "category": "COOKIES",
+          "expiration": "2026-12-15",
+          "lot": "79a7fc07-8c2b-4077-966e-62aa595adb0b",
+          "part": "PART004",
+          "remainingDays": 4,
+          "units": 30.0,
+          "zone": "ZONE-COOKIES"
+        },
+        {
+          "category": "COOKIES",
+          "expiration": "2026-12-20",
+          "lot": "aaa39af4-e716-4e5a-a25f-afe48f412ea7",
+          "part": "PART004",
+          "remainingDays": 9,
+          "units": 30.0,
+          "zone": "ZONE-COOKIES"
+        },
+        {
+          "category": "COOKIES",
+          "expiration": "2026-12-24",
+          "lot": "efcbef4a-6fc6-46fc-babc-2ad17dda4c44",
+          "part": "PART004",
+          "remainingDays": 13,
+          "units": 30.0,
+          "zone": "ZONE-COOKIES"
+        },
+        {
+          "category": "COOKIES",
+          "expiration": "2027-01-01",
+          "lot": "d205327a-20e4-4eb7-a7a7-1fb601614e7a",
+          "part": "PART004",
+          "remainingDays": 21,
+          "units": 70.0,
+          "zone": "ZONE-COOKIES"
+        },
+        {
+          "category": "COOKIES",
+          "expiration": "2027-01-04",
+          "lot": "7c6c1fec-05e8-4c04-864c-c1be8d6d942e",
+          "part": "PART004",
+          "remainingDays": 24,
+          "units": 93.0,
+          "zone": "ZONE-COOKIES"
+        },
+        {
+          "category": "COOKIES",
+          "expiration": "2026-12-20",
+          "lot": "12f442c5-fa84-4a33-afa6-1f2d7e4aca76",
+          "part": "PART005",
+          "remainingDays": 9,
+          "units": 170.0,
+          "zone": "ZONE-COOKIES"
+        },
+        {
+          "category": "COOKIES",
+          "expiration": "2026-12-24",
+          "lot": "ac487060-81b5-4e2c-813f-4ff3fc3dac7c",
+          "part": "PART005",
+          "remainingDays": 13,
+          "units": 110.0,
+          "zone": "ZONE-COOKIES"
+        },
+        {
+          "category": "COOKIES",
+          "expiration": "2026-12-25",
+          "lot": "e69bcf01-c321-4b5d-89d9-87aad3b5dbab",
+          "part": "PART005",
+          "remainingDays": 14,
+          "units": 300.0,
+          "zone": "ZONE-COOKIES"
+        },
+        {
+          "category": "COOKIES",
+          "expiration": "2026-12-30",
+          "lot": "219f15f8-b9b4-454e-a415-a8ce41812326",
+          "part": "PART005",
+          "remainingDays": 19,
+          "units": 536.0,
+          "zone": "ZONE-COOKIES"
+        },
+        {
+          "category": "COOKIES",
+          "expiration": "2026-12-19",
+          "lot": "372c1c4a-8e8c-4073-8847-c591e4355023",
+          "part": "PART006",
+          "remainingDays": 8,
+          "units": 780.0,
+          "zone": "ZONE-COOKIES"
+        },
+        {
+          "category": "COOKIES",
+          "expiration": "2026-12-24",
+          "lot": "91befc82-0db9-4f84-9598-06d004377434",
+          "part": "PART006",
+          "remainingDays": 13,
+          "units": 920.0,
+          "zone": "ZONE-COOKIES"
+        }
+      ],
+      "units": 28561.0
+    },
+    "ruleVersion": "2026.12-d0",
+    "verdicts": {
+      "HOLD_AND_NOTIFY": 53,
+      "SHIP_AS_IS": 243,
+      "SWAP_LOT": 123
+    }
+  },
+  "receiptVersion": "1.0",
+  "ruleVersion": "2026.12-d0"
+}
