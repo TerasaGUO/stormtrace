@@ -77,15 +77,44 @@ table in the README, so the claim points at a live dashboard rather than a scree
 
 ## Current build state
 
-- **Done:** the five extract CSVs are committed in `bi/` (regenerated from the live `/bi` endpoint);
-  `baskets.csv` has been connected in Tableau Public and reads as 14 fields / 419 rows.
-- **Remainder, finished in the Tableau Desktop window** (the automation session lost the desktop
-  input channel for the main window, so these steps are run by hand):
+- **Done:** the five extract CSVs are committed in `bi/` (regenerated from the live `/bi` endpoint).
+  A connection to `baskets.csv` reads as 14 fields / 419 rows; the prior unsaved workbook was
+  closed, so a fresh Tableau start page is the clean state to resume from.
+- **Remainder, finished in the Tableau Desktop window** (the automation session could not reach the
+  worksheet canvas: its main-window input/screenshot channel is intermittent and the sheet-tab is
+  outside the accessibility tree, so these steps are run by hand):
   1. `File → Save As` first, so the workbook is not lost on close.
-  2. Drag `holds.csv`, `bottlenecks.csv`, `policy.csv`, `kpis.csv` onto the source canvas as
-     separate sources; follow the six sheets and the dashboard layout above.
+  2. `Text file` → `bi/baskets.csv`; drag `holds.csv`, `bottlenecks.csv`, `policy.csv`,
+     `kpis.csv` onto the source canvas as separate sources; follow the six sheets and the
+     dashboard layout above.
   3. `File → Save to Tableau Public`, sign in to the free account, copy the public URL.
   4. Backfill the URL into the Open Exchange edit page and the `Business Intelligence
      Visualization` row of the README Bonus Table, then mark that row `+`.
 - Until step 4 lands a public URL, the BI bonus is **not claimed**; a screenshot alone does not
   satisfy the contest rule.
+
+### Alternative: hand-built `.twb` XML
+
+If the GUI path keeps blocking, a workbook can also be authored as Tableau XML and opened with
+`open StormTrace.twb`, bypassing drag-and-drop. Reference workbook installed with the app:
+
+`/Applications/Tableau Public.app/Contents/help/Workbooks/en_US/Superstore.twbx`
+
+Key structure already mapped from that reference:
+
+- `<workbook>` → `<datasources>` → `<datasource>` (one per source) → `<worksheets>` →
+  `<dashboards>`.
+- CSV source: `<connection class='textscan' directory='…' filename='baskets.csv' />` inside a
+  `federated` connection; two `<_.fcp…relation>` blocks list columns with `datatype`/`ordinal`,
+  followed by one `<metadata-record class='column'>` per field.
+- A worksheet: `<datasource-dependencies>` lists columns and `<column-instance>`; derivation
+  tokens are `None`, `Sum`, `Count`, `CountD`; the instance name encodes the derivation, e.g.
+  `[ctd:Order:qk]` for a count-distinct measure. `<panes>` holds `<mark class='Bar'>` and
+  `<encodings>` (`color`, `size`, `tooltip`); `<rows>`/`<cols>` reference the instances.
+- `baskets.csv` field types for the datasource block: order, line, product, product_name, family,
+  category, verdict, lots_before, lots_after, blocked_by are strings; value, value_lost are real;
+  component_count, lots_replaced are integer.
+
+No published Tableau schema exists, so a hand-written `.twb` must be opened once in Tableau to
+confirm it parses (a corrupt workbook raises a repair prompt); any encoding mismatch is fixed
+against the reference above. The final publish still requires the Tableau Public sign-in.
