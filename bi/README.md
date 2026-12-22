@@ -74,3 +74,18 @@ underneath. Title: *StormTrace — one humidity event, 419 baskets, three decisi
 `File → Save to Tableau Public` names the workbook and uploads it. Take the URL from the browser,
 then paste it into the Open Exchange listing (`Edit → BI` link) and into the Technology Bonuses
 table in the README, so the claim points at a live dashboard rather than a screenshot.
+
+## Current build state
+
+- **Done:** the five extract CSVs are committed in `bi/` (regenerated from the live `/bi` endpoint);
+  `baskets.csv` has been connected in Tableau Public and reads as 14 fields / 419 rows.
+- **Remainder, finished in the Tableau Desktop window** (the automation session lost the desktop
+  input channel for the main window, so these steps are run by hand):
+  1. `File → Save As` first, so the workbook is not lost on close.
+  2. Drag `holds.csv`, `bottlenecks.csv`, `policy.csv`, `kpis.csv` onto the source canvas as
+     separate sources; follow the six sheets and the dashboard layout above.
+  3. `File → Save to Tableau Public`, sign in to the free account, copy the public URL.
+  4. Backfill the URL into the Open Exchange edit page and the `Business Intelligence
+     Visualization` row of the README Bonus Table, then mark that row `+`.
+- Until step 4 lands a public URL, the BI bonus is **not claimed**; a screenshot alone does not
+  satisfy the contest rule.
